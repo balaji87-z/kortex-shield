@@ -1,0 +1,9 @@
+# step-28 T1 DIAGNOSTIC: the same sweep AFTER the fix (working tree on 59fecd49b7051a5eacedca4341e13a460baebc4b); 2026-11-28T18:15:35Z; go version go1.27.4 darwin/arm64
+# cd engine && KORTEX_DIAG_T3D=1 KORTEX_DIAG_T3D_DELAY_US=<d> go test -run 'TestDiagT3dLateWorkerStart' -count=<n> -timeout 900s -v .
+delay_us=0 runs=150 FAIL 0 dir-not-empty 0 touch-failed 0 load-failed 0
+delay_us=3000 runs=150 FAIL 0 dir-not-empty 0 touch-failed 0 load-failed 0
+delay_us=3500 runs=150 FAIL 0 dir-not-empty 0 touch-failed 0 load-failed 0
+delay_us=4000 runs=150 FAIL 0 dir-not-empty 0 touch-failed 0 load-failed 0
+delay_us=4500 runs=150 FAIL 0 dir-not-empty 0 touch-failed 0 load-failed 0
+delay_us=5000 runs=150 FAIL 0 dir-not-empty 0 touch-failed 0 load-failed 0
+delay_us=8000 runs=150 FAIL 0 dir-not-empty 0 touch-failed 0 load-failed 0

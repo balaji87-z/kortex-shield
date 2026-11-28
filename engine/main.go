@@ -25,6 +25,8 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/signal"
+	"syscall"
 	"time"
 )
 
@@ -58,6 +60,18 @@ func main() {
 
 	srv := newEngineServer(handler)
 	srv.ReadTimeout = 60 * time.Second
+	// shut the worker pool down with the engine: no worker, and no worker
+	// still being spawned, outlives the process that owns it (E67)
+	sig := make(chan os.Signal, 1)
+	signal.Notify(sig, syscall.SIGTERM, syscall.SIGINT)
+	go func() {
+		<-sig
+		ln.Close()
+		if poolHolder != nil {
+			poolHolder.close()
+		}
+		os.Exit(0)
+	}()
 	if err := srv.Serve(newGatedListener(ln, cfg)); err != nil {
 		fmt.Fprintf(os.Stderr, "kortex-engine: serve: %v\n", err)
 		os.Exit(2)

@@ -1,0 +1,10 @@
+# step-28 T1: E67 after the fix (working tree on 59fecd49b7051a5eacedca4341e13a460baebc4b); 2026-11-28T18:13:39Z; go version go1.27.4 darwin/arm64
+# cd engine && go test -run 'TestE67' -count=1 -v .
+=== RUN   TestE67PoolCloseLeavesNoWorker
+--- PASS: TestE67PoolCloseLeavesNoWorker (3.44s)
+PASS
+ok  	kortexshield/engine	3.758s
+# ten repeats of E67 and 300 of T3d: go test -run 'TestE67' -count=10 -v . ; go test -run 'TestT3dWorkerRecycleAfterN' -count=300 -timeout 900s -v .
+  10 --- PASS:
+T3d x300: PASS 300, FAIL 0, 'directory not empty' 0, late-worker lines 'no such file' 0
+ok  	kortexshield/engine	69.084s

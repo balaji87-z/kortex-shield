@@ -72,6 +72,12 @@ func newEnv(t *testing.T, overrides map[string]string) (*httptest.Server, string
 		Config:   newEngineServer(buildHandler(cfg)),
 	}
 	srv.Start()
+	if cfg.WorkerMode {
+		// registered before the server's cleanup, so it runs after it: the
+		// pool is shut down once no request can reach it, and before the
+		// test's directory is removed (E67)
+		t.Cleanup(poolHolder.close)
+	}
 	t.Cleanup(srv.Close)
 	return srv, events
 }

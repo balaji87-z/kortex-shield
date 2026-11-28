@@ -180,7 +180,7 @@ T3a-T3g; implementations e4a2e76 and 5795c34):
 | E64 | (step-27 T5) the backend is sent the request target the rules were given: 11 targets (two controls; raw bytes C0 AF, raw UTF-8, raw Latin-1, `"`, `{}`, `^`, a backtick, an empty query, an absolute-form target), in-process and worker; every one is forwarded and arrives byte for byte | passing (failing in 33f92f0: 9 of 11 arrive in another spelling, both modes, docs/logs/step27-e64-e66-failing.log; passing log docs/logs/step27-e64-e66-passing.log) |
 | E65 | (step-27 T5) a target the engine cannot forward byte for byte (it starts with `//` and holds a byte Go would escape) is refused: `400 kortex-decision=framing`, one event, reason `target-not-forwardable`; `//a/b?q=1` is forwarded unchanged | passing (failing in 33f92f0: forwarded as `//a/caf%C3%A9`; logs as E64) |
 | E66 | (step-27 T5) `KORTEX_XML_ATTR_INSPECT=on` makes the rules inspect XML attribute values (CRS `tx.crs_xml_attr_inspect=1`): a payload in an attribute is blocked by 941100, in-process and worker; off (the default) it is forwarded; the payload as element text is blocked either way (canary); harmless attributes pass; `/__kortex/config` shows `xml_attr_inspect` | passing (failing in 33f92f0: the switch did not exist, forwarded with it on; logs as E64) |
-| E67 | (step-28 T1) after the worker pool is closed no worker of it is alive and none starts later: a background replacement spawn is held by a hook, the pool is closed, the spawn is released; afterwards this process has no new child, `workers.spawning` on `/__kortex/stats` was 1 while the spawn was held and is 0 after, `workers.pool` is 0 | failing (1 worker process alive after the close, 5 runs of 5; `workers.spawning` does not exist: docs/logs/step28-e67-failing.log) |
+| E67 | (step-28 T1) after the worker pool is closed no worker of it is alive and none starts later: a background replacement spawn is held by a hook, the pool is closed, the spawn is released; afterwards this process has no new child, `workers.spawning` on `/__kortex/stats` was 1 while the spawn was held and is 0 after, `workers.pool` is 0 | passing (failing in 59fecd4: 1 worker process alive after the close, 5 runs of 5, `workers.spawning` did not exist, docs/logs/step28-e67-failing.log; passing log docs/logs/step28-e67-passing.log) |
 | T3a | worker mode decides identically to in-process mode on a small benign body (200) and a small XSS body (403) | passing |
 | T3b | at the budget the worker is SIGKILLed, the kill is counted and the slot is released (next request served) | passing |
 | T3c | a pre-spawned spare serves the next request after a kill without paying the ~1.5-2 s rule-load in the hot path | passing |
@@ -403,5 +403,10 @@ Step-27 run evidence (new ids E57 to E66; E57 to E62 and E64 to E66 failing firs
 
 Step-28 run evidence (new ids from E67, failing first; reports/step-28.md):
 
-- E67: docs/logs/step28-e67-failing.log. Cause of the T3d flake, DIAGNOSTIC
-  before the fix: docs/logs/step28-DIAGNOSTIC-t3d-before.log.
+- E67: docs/logs/step28-e67-failing.log -> docs/logs/step28-e67-passing.log
+  (ten repeats, 10 PASS; T3d 300 times, 300 PASS). Cause of the T3d flake,
+  DIAGNOSTIC: docs/logs/step28-DIAGNOSTIC-t3d-before.log (12 of 450 runs
+  fail with "directory not empty" in the 3.5 to 4.5 ms window) and
+  step28-DIAGNOSTIC-t3d-after.log (0 of 1,050). Go suite after the fix:
+  docs/logs/step28-t1-go-test.log (81 PASS / 0 FAIL / 6 SKIP; the sixth
+  skip is the DIAGNOSTIC test).

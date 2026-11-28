@@ -145,18 +145,19 @@ func (p *Proxy) adminStats(w http.ResponseWriter, r *http.Request) {
 	kills := p.kills.Load()
 	penalised := p.fair.penalisedCount()
 	clientSmall, clientLarge := p.fair.inflightTotals()
-	wtotal, wbusy, widle, wkills, wrecycled := 0, 0, 0, 0, 0
+	wtotal, wbusy, widle, wkills, wrecycled, wspawning := 0, 0, 0, 0, 0, 0
 	if p.wpool != nil {
 		wtotal, wbusy, widle, wkills, wrecycled = p.wpool.stats()
+		wspawning = p.wpool.spawnsInFlight()
 		kills = int64(wkills)
 	}
 	fmt.Fprintf(w, `{"inflight_small":%d,"inflight_large":%d,`+
 		`"abandoned_running":%d,"kills":%d,"overloads":%d,`+
 		`"refused_before_inspection":%d,"penalised_clients":%d,`+
 		`"client_inflight_small":%d,"client_inflight_large":%d,`+
-		`"workers":{"pool":%d,"busy":%d,"spares":%d,"recycled":%d},"pending_heads":%d}`+"\n",
+		`"workers":{"pool":%d,"busy":%d,"spares":%d,"recycled":%d,"spawning":%d},"pending_heads":%d}`+"\n",
 		p.inflightSmall.Load(), p.inflightLarge.Load(),
 		p.abandonedRunning.Load(), kills, p.overloads.Load(),
-		p.refusedEarly.Load(), penalised, clientSmall, clientLarge, wtotal, wbusy, widle, wrecycled,
+		p.refusedEarly.Load(), penalised, clientSmall, clientLarge, wtotal, wbusy, widle, wrecycled, wspawning,
 		gatePending.Load())
 }
