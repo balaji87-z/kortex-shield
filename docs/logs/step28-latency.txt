@@ -1,0 +1,390 @@
+# Step-28 A6: request time through the engine against the no-WAF control; 5 rounds; requests at a time: 1 4 8
+== 2026-11-28T18:54:52Z, macOS 27.0 Darwin 27.0.0 arm64, Apple M6 12 cores, go version go1.27.4 darwin/arm64, Python 3.15.2, load at start: load averages: 3.38 3.60 3.54
+== git 94b4df5fc1ebfc018006dcc0d7167d4e9719fa32, tracked paths changed under engine/: 0
+== engine binary sha256 0ed01b5918a670148d46ab101cd8d60e40cdb67693eb8f87c981c9d24c793a75 built from 94b4df5fc1ebfc018006dcc0d7167d4e9719fa32 with go version go1.27.4 darwin/arm64
+== backend: out/latency-backend (tools/latency-backend) sha256 76415a5fce230b9f9a9a423ed0096a71bc72af8b7bb67974bf705e7492ca3727 on 127.0.0.1:13012
+== inprocess rule29 2026-11-28T18:54:53Z load: load averages: 3.38 3.60 3.54: {"backend_url":"http://127.0.0.1:13012","rule_engine":"On","blocking_paranoia":1,"detection_paranoia":1,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-next/engine/crs","listen_addr":"127.0.0.1:8097","events_file":"/Users/ivan/work/kortex-shield-next/out/s22-s28-lat-inprocess.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-next/out/s22-s28-lat-inprocess.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":false,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":false,"fail_mode":"closed","test_fault":false}
+== worker rule29 2026-11-28T18:54:53Z load: load averages: 3.38 3.60 3.54: {"backend_url":"http://127.0.0.1:13012","rule_engine":"On","blocking_paranoia":1,"detection_paranoia":1,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-next/engine/crs","listen_addr":"127.0.0.1:8098","events_file":"/Users/ivan/work/kortex-shield-next/out/s22-s28-lat-worker.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-next/out/s22-s28-lat-worker.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":true,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":false,"fail_mode":"closed","test_fault":false}
+== inprocess-pl2 rule29 2026-11-28T18:54:54Z load: load averages: 3.38 3.60 3.54: {"backend_url":"http://127.0.0.1:13012","rule_engine":"On","blocking_paranoia":2,"detection_paranoia":2,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-next/engine/crs","listen_addr":"127.0.0.1:8099","events_file":"/Users/ivan/work/kortex-shield-next/out/s22-s28-lat-inprocess-pl2.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-next/out/s22-s28-lat-inprocess-pl2.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":false,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":false,"fail_mode":"closed","test_fault":false}
+== warm-up done (774 requests per target, not recorded); load: load averages: 3.67 3.66 3.56
+== round 1, 1 at a time, benign-browse-v1, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:54:59+00:00", "ended_utc": "2026-11-28T18:54:59+00:00", "load_avg_start": [3.67, 3.66, 3.56
+== round 1, 1 at a time, benign-browse-v1, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:54:59+00:00", "ended_utc": "2026-11-28T18:55:00+00:00", "load_avg_start": [3.77, 3.68, 3.57]
+== round 1, 1 at a time, benign-browse-v1, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:00+00:00", "ended_utc": "2026-11-28T18:55:01+00:00", "load_avg_start": [3.77, 3.68, 3.57]
+== round 1, 1 at a time, benign-browse-v1, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:02+00:00", "ended_utc": "2026-11-28T18:55:03+00:00", "load_avg_start": [3.77, 3.68, 3.57]
+== round 1, 1 at a time, attacks-v0, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:03+00:00", "ended_utc": "2026-11-28T18:55:04+00:00", "load_avg_start": [3.77, 3.68, 3.57
+== round 1, 1 at a time, attacks-v0, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:04+00:00", "ended_utc": "2026-11-28T18:55:05+00:00", "load_avg_start": [3.77, 3.68, 3.57]
+== round 1, 1 at a time, attacks-v0, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:05+00:00", "ended_utc": "2026-11-28T18:55:06+00:00", "load_avg_start": [3.79, 3.69, 3.57]
+== round 1, 1 at a time, attacks-v0, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:06+00:00", "ended_utc": "2026-11-28T18:55:08+00:00", "load_avg_start": [3.79, 3.69, 3.57]
+== round 1, 4 at a time, benign-browse-v1, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:08+00:00", "ended_utc": "2026-11-28T18:55:09+00:00", "load_avg_start": [3.79, 3.69, 3.57
+== round 1, 4 at a time, benign-browse-v1, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:09+00:00", "ended_utc": "2026-11-28T18:55:09+00:00", "load_avg_start": [3.79, 3.69, 3.57]
+== round 1, 4 at a time, benign-browse-v1, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:09+00:00", "ended_utc": "2026-11-28T18:55:09+00:00", "load_avg_start": [3.81, 3.69, 3.57]
+== round 1, 4 at a time, benign-browse-v1, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:10+00:00", "ended_utc": "2026-11-28T18:55:10+00:00", "load_avg_start": [3.81, 3.69, 3.57]
+== round 1, 4 at a time, attacks-v0, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:10+00:00", "ended_utc": "2026-11-28T18:55:10+00:00", "load_avg_start": [3.81, 3.69, 3.57
+== round 1, 4 at a time, attacks-v0, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:11+00:00", "ended_utc": "2026-11-28T18:55:11+00:00", "load_avg_start": [3.81, 3.69, 3.57]
+== round 1, 4 at a time, attacks-v0, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:11+00:00", "ended_utc": "2026-11-28T18:55:12+00:00", "load_avg_start": [3.81, 3.69, 3.57]
+== round 1, 4 at a time, attacks-v0, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:12+00:00", "ended_utc": "2026-11-28T18:55:12+00:00", "load_avg_start": [3.81, 3.69, 3.57]
+== round 1, 8 at a time, benign-browse-v1, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:12+00:00", "ended_utc": "2026-11-28T18:55:13+00:00", "load_avg_start": [3.81, 3.69, 3.57
+== round 1, 8 at a time, benign-browse-v1, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:13+00:00", "ended_utc": "2026-11-28T18:55:13+00:00", "load_avg_start": [3.81, 3.69, 3.57]
+== round 1, 8 at a time, benign-browse-v1, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:13+00:00", "ended_utc": "2026-11-28T18:55:13+00:00", "load_avg_start": [3.81, 3.69, 3.57]
+== round 1, 8 at a time, benign-browse-v1, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:13+00:00", "ended_utc": "2026-11-28T18:55:14+00:00", "load_avg_start": [3.81, 3.69, 3.57]
+== round 1, 8 at a time, attacks-v0, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:14+00:00", "ended_utc": "2026-11-28T18:55:14+00:00", "load_avg_start": [3.81, 3.69, 3.57
+== round 1, 8 at a time, attacks-v0, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:14+00:00", "ended_utc": "2026-11-28T18:55:15+00:00", "load_avg_start": [4.46, 3.83, 3.62]
+== round 1, 8 at a time, attacks-v0, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:15+00:00", "ended_utc": "2026-11-28T18:55:15+00:00", "load_avg_start": [4.46, 3.83, 3.62]
+== round 1, 8 at a time, attacks-v0, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:15+00:00", "ended_utc": "2026-11-28T18:55:15+00:00", "load_avg_start": [4.46, 3.83, 3.62]
+== round 2, 1 at a time, benign-browse-v1, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:16+00:00", "ended_utc": "2026-11-28T18:55:17+00:00", "load_avg_start": [4.46, 3.83, 3.62]
+== round 2, 1 at a time, benign-browse-v1, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:17+00:00", "ended_utc": "2026-11-28T18:55:18+00:00", "load_avg_start": [4.46, 3.83, 3.62]
+== round 2, 1 at a time, benign-browse-v1, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:18+00:00", "ended_utc": "2026-11-28T18:55:19+00:00", "load_avg_start": [4.46, 3.83, 3.62]
+== round 2, 1 at a time, benign-browse-v1, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:20+00:00", "ended_utc": "2026-11-28T18:55:20+00:00", "load_avg_start": [4.43, 3.83, 3.62
+== round 2, 1 at a time, attacks-v0, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:20+00:00", "ended_utc": "2026-11-28T18:55:21+00:00", "load_avg_start": [4.43, 3.83, 3.62]
+== round 2, 1 at a time, attacks-v0, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:21+00:00", "ended_utc": "2026-11-28T18:55:22+00:00", "load_avg_start": [4.43, 3.83, 3.62]
+== round 2, 1 at a time, attacks-v0, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:22+00:00", "ended_utc": "2026-11-28T18:55:24+00:00", "load_avg_start": [4.43, 3.83, 3.62]
+== round 2, 1 at a time, attacks-v0, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:24+00:00", "ended_utc": "2026-11-28T18:55:24+00:00", "load_avg_start": [4.39, 3.83, 3.62
+== round 2, 4 at a time, benign-browse-v1, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:25+00:00", "ended_utc": "2026-11-28T18:55:25+00:00", "load_avg_start": [4.39, 3.83, 3.62]
+== round 2, 4 at a time, benign-browse-v1, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:25+00:00", "ended_utc": "2026-11-28T18:55:25+00:00", "load_avg_start": [4.39, 3.83, 3.62]
+== round 2, 4 at a time, benign-browse-v1, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:26+00:00", "ended_utc": "2026-11-28T18:55:26+00:00", "load_avg_start": [4.39, 3.83, 3.62]
+== round 2, 4 at a time, benign-browse-v1, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:26+00:00", "ended_utc": "2026-11-28T18:55:26+00:00", "load_avg_start": [4.39, 3.83, 3.62
+== round 2, 4 at a time, attacks-v0, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:26+00:00", "ended_utc": "2026-11-28T18:55:27+00:00", "load_avg_start": [4.39, 3.83, 3.62]
+== round 2, 4 at a time, attacks-v0, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:27+00:00", "ended_utc": "2026-11-28T18:55:27+00:00", "load_avg_start": [4.39, 3.83, 3.62]
+== round 2, 4 at a time, attacks-v0, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:27+00:00", "ended_utc": "2026-11-28T18:55:28+00:00", "load_avg_start": [4.39, 3.83, 3.62]
+== round 2, 4 at a time, attacks-v0, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:28+00:00", "ended_utc": "2026-11-28T18:55:28+00:00", "load_avg_start": [4.39, 3.83, 3.62
+== round 2, 8 at a time, benign-browse-v1, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:28+00:00", "ended_utc": "2026-11-28T18:55:28+00:00", "load_avg_start": [4.39, 3.83, 3.62]
+== round 2, 8 at a time, benign-browse-v1, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:29+00:00", "ended_utc": "2026-11-28T18:55:29+00:00", "load_avg_start": [4.39, 3.83, 3.62]
+== round 2, 8 at a time, benign-browse-v1, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:29+00:00", "ended_utc": "2026-11-28T18:55:29+00:00", "load_avg_start": [4.39, 3.83, 3.62]
+== round 2, 8 at a time, benign-browse-v1, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:29+00:00", "ended_utc": "2026-11-28T18:55:30+00:00", "load_avg_start": [5.16, 4.0, 3.68]
+== round 2, 8 at a time, attacks-v0, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:30+00:00", "ended_utc": "2026-11-28T18:55:30+00:00", "load_avg_start": [5.16, 4.0, 3.68],
+== round 2, 8 at a time, attacks-v0, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:30+00:00", "ended_utc": "2026-11-28T18:55:30+00:00", "load_avg_start": [5.16, 4.0, 3.68],
+== round 2, 8 at a time, attacks-v0, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:31+00:00", "ended_utc": "2026-11-28T18:55:31+00:00", "load_avg_start": [5.16, 4.0, 3.68],
+== round 2, 8 at a time, attacks-v0, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:31+00:00", "ended_utc": "2026-11-28T18:55:31+00:00", "load_avg_start": [5.16, 4.0, 3.68]
+== round 3, 1 at a time, benign-browse-v1, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:32+00:00", "ended_utc": "2026-11-28T18:55:32+00:00", "load_avg_start": [5.16, 4.0, 3.68],
+== round 3, 1 at a time, benign-browse-v1, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:33+00:00", "ended_utc": "2026-11-28T18:55:34+00:00", "load_avg_start": [5.16, 4.0, 3.68],
+== round 3, 1 at a time, benign-browse-v1, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:34+00:00", "ended_utc": "2026-11-28T18:55:34+00:00", "load_avg_start": [5.16, 4.0, 3.68]
+== round 3, 1 at a time, benign-browse-v1, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:34+00:00", "ended_utc": "2026-11-28T18:55:35+00:00", "load_avg_start": [5.15, 4.02, 3.69]
+== round 3, 1 at a time, attacks-v0, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:35+00:00", "ended_utc": "2026-11-28T18:55:37+00:00", "load_avg_start": [5.15, 4.02, 3.69]
+== round 3, 1 at a time, attacks-v0, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:37+00:00", "ended_utc": "2026-11-28T18:55:38+00:00", "load_avg_start": [5.15, 4.02, 3.69]
+== round 3, 1 at a time, attacks-v0, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:39+00:00", "ended_utc": "2026-11-28T18:55:39+00:00", "load_avg_start": [5.15, 4.02, 3.69
+== round 3, 1 at a time, attacks-v0, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:39+00:00", "ended_utc": "2026-11-28T18:55:40+00:00", "load_avg_start": [5.15, 4.02, 3.69]
+== round 3, 4 at a time, benign-browse-v1, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:40+00:00", "ended_utc": "2026-11-28T18:55:41+00:00", "load_avg_start": [5.14, 4.04, 3.7],
+== round 3, 4 at a time, benign-browse-v1, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:41+00:00", "ended_utc": "2026-11-28T18:55:41+00:00", "load_avg_start": [5.14, 4.04, 3.7],
+== round 3, 4 at a time, benign-browse-v1, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:41+00:00", "ended_utc": "2026-11-28T18:55:42+00:00", "load_avg_start": [5.14, 4.04, 3.7]
+== round 3, 4 at a time, benign-browse-v1, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:42+00:00", "ended_utc": "2026-11-28T18:55:42+00:00", "load_avg_start": [5.14, 4.04, 3.7],
+== round 3, 4 at a time, attacks-v0, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:42+00:00", "ended_utc": "2026-11-28T18:55:42+00:00", "load_avg_start": [5.14, 4.04, 3.7],
+== round 3, 4 at a time, attacks-v0, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:43+00:00", "ended_utc": "2026-11-28T18:55:43+00:00", "load_avg_start": [5.14, 4.04, 3.7],
+== round 3, 4 at a time, attacks-v0, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:43+00:00", "ended_utc": "2026-11-28T18:55:43+00:00", "load_avg_start": [5.14, 4.04, 3.7]
+== round 3, 4 at a time, attacks-v0, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:44+00:00", "ended_utc": "2026-11-28T18:55:44+00:00", "load_avg_start": [5.14, 4.04, 3.7],
+== round 3, 8 at a time, benign-browse-v1, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:44+00:00", "ended_utc": "2026-11-28T18:55:44+00:00", "load_avg_start": [5.14, 4.04, 3.7],
+== round 3, 8 at a time, benign-browse-v1, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:44+00:00", "ended_utc": "2026-11-28T18:55:45+00:00", "load_avg_start": [5.68, 4.17, 3.75]
+== round 3, 8 at a time, benign-browse-v1, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:45+00:00", "ended_utc": "2026-11-28T18:55:45+00:00", "load_avg_start": [5.68, 4.17, 3.75
+== round 3, 8 at a time, benign-browse-v1, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:45+00:00", "ended_utc": "2026-11-28T18:55:45+00:00", "load_avg_start": [5.68, 4.17, 3.75]
+== round 3, 8 at a time, attacks-v0, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:46+00:00", "ended_utc": "2026-11-28T18:55:46+00:00", "load_avg_start": [5.68, 4.17, 3.75]
+== round 3, 8 at a time, attacks-v0, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:46+00:00", "ended_utc": "2026-11-28T18:55:46+00:00", "load_avg_start": [5.68, 4.17, 3.75]
+== round 3, 8 at a time, attacks-v0, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:46+00:00", "ended_utc": "2026-11-28T18:55:47+00:00", "load_avg_start": [5.68, 4.17, 3.75
+== round 3, 8 at a time, attacks-v0, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:47+00:00", "ended_utc": "2026-11-28T18:55:47+00:00", "load_avg_start": [5.68, 4.17, 3.75]
+== round 4, 1 at a time, benign-browse-v1, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:47+00:00", "ended_utc": "2026-11-28T18:55:49+00:00", "load_avg_start": [5.68, 4.17, 3.75]
+== round 4, 1 at a time, benign-browse-v1, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:49+00:00", "ended_utc": "2026-11-28T18:55:49+00:00", "load_avg_start": [5.68, 4.17, 3.75
+== round 4, 1 at a time, benign-browse-v1, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:49+00:00", "ended_utc": "2026-11-28T18:55:50+00:00", "load_avg_start": [5.68, 4.17, 3.75]
+== round 4, 1 at a time, benign-browse-v1, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:50+00:00", "ended_utc": "2026-11-28T18:55:51+00:00", "load_avg_start": [5.87, 4.23, 3.77]
+== round 4, 1 at a time, attacks-v0, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:51+00:00", "ended_utc": "2026-11-28T18:55:53+00:00", "load_avg_start": [5.87, 4.23, 3.77]
+== round 4, 1 at a time, attacks-v0, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:53+00:00", "ended_utc": "2026-11-28T18:55:53+00:00", "load_avg_start": [5.87, 4.23, 3.77
+== round 4, 1 at a time, attacks-v0, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:53+00:00", "ended_utc": "2026-11-28T18:55:54+00:00", "load_avg_start": [5.87, 4.23, 3.77]
+== round 4, 1 at a time, attacks-v0, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:55+00:00", "ended_utc": "2026-11-28T18:55:56+00:00", "load_avg_start": [5.56, 4.19, 3.76]
+== round 4, 4 at a time, benign-browse-v1, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:56+00:00", "ended_utc": "2026-11-28T18:55:56+00:00", "load_avg_start": [5.56, 4.19, 3.76]
+== round 4, 4 at a time, benign-browse-v1, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:56+00:00", "ended_utc": "2026-11-28T18:55:57+00:00", "load_avg_start": [5.56, 4.19, 3.76
+== round 4, 4 at a time, benign-browse-v1, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:57+00:00", "ended_utc": "2026-11-28T18:55:57+00:00", "load_avg_start": [5.56, 4.19, 3.76]
+== round 4, 4 at a time, benign-browse-v1, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:57+00:00", "ended_utc": "2026-11-28T18:55:57+00:00", "load_avg_start": [5.56, 4.19, 3.76]
+== round 4, 4 at a time, attacks-v0, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:55:58+00:00", "ended_utc": "2026-11-28T18:55:58+00:00", "load_avg_start": [5.56, 4.19, 3.76]
+== round 4, 4 at a time, attacks-v0, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:55:58+00:00", "ended_utc": "2026-11-28T18:55:58+00:00", "load_avg_start": [5.56, 4.19, 3.76
+== round 4, 4 at a time, attacks-v0, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:55:59+00:00", "ended_utc": "2026-11-28T18:55:59+00:00", "load_avg_start": [5.56, 4.19, 3.76]
+== round 4, 4 at a time, attacks-v0, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:55:59+00:00", "ended_utc": "2026-11-28T18:55:59+00:00", "load_avg_start": [5.56, 4.19, 3.76]
+== round 4, 8 at a time, benign-browse-v1, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:56:00+00:00", "ended_utc": "2026-11-28T18:56:00+00:00", "load_avg_start": [5.51, 4.21, 3.77]
+== round 4, 8 at a time, benign-browse-v1, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:56:00+00:00", "ended_utc": "2026-11-28T18:56:00+00:00", "load_avg_start": [5.51, 4.21, 3.77
+== round 4, 8 at a time, benign-browse-v1, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:56:00+00:00", "ended_utc": "2026-11-28T18:56:00+00:00", "load_avg_start": [5.51, 4.21, 3.77]
+== round 4, 8 at a time, benign-browse-v1, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:56:01+00:00", "ended_utc": "2026-11-28T18:56:01+00:00", "load_avg_start": [5.51, 4.21, 3.77]
+== round 4, 8 at a time, attacks-v0, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:56:01+00:00", "ended_utc": "2026-11-28T18:56:01+00:00", "load_avg_start": [5.51, 4.21, 3.77]
+== round 4, 8 at a time, attacks-v0, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:56:01+00:00", "ended_utc": "2026-11-28T18:56:02+00:00", "load_avg_start": [5.51, 4.21, 3.77
+== round 4, 8 at a time, attacks-v0, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:56:02+00:00", "ended_utc": "2026-11-28T18:56:02+00:00", "load_avg_start": [5.51, 4.21, 3.77]
+== round 4, 8 at a time, attacks-v0, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:56:02+00:00", "ended_utc": "2026-11-28T18:56:02+00:00", "load_avg_start": [5.51, 4.21, 3.77]
+== round 5, 1 at a time, benign-browse-v1, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:56:03+00:00", "ended_utc": "2026-11-28T18:56:03+00:00", "load_avg_start": [5.51, 4.21, 3.77
+== round 5, 1 at a time, benign-browse-v1, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:56:03+00:00", "ended_utc": "2026-11-28T18:56:04+00:00", "load_avg_start": [5.51, 4.21, 3.77]
+== round 5, 1 at a time, benign-browse-v1, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:56:04+00:00", "ended_utc": "2026-11-28T18:56:05+00:00", "load_avg_start": [5.51, 4.21, 3.77]
+== round 5, 1 at a time, benign-browse-v1, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:56:05+00:00", "ended_utc": "2026-11-28T18:56:07+00:00", "load_avg_start": [5.55, 4.24, 3.78]
+== round 5, 1 at a time, attacks-v0, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:56:07+00:00", "ended_utc": "2026-11-28T18:56:07+00:00", "load_avg_start": [5.55, 4.24, 3.78
+== round 5, 1 at a time, attacks-v0, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:56:07+00:00", "ended_utc": "2026-11-28T18:56:08+00:00", "load_avg_start": [5.55, 4.24, 3.78]
+== round 5, 1 at a time, attacks-v0, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:56:08+00:00", "ended_utc": "2026-11-28T18:56:10+00:00", "load_avg_start": [5.55, 4.24, 3.78]
+== round 5, 1 at a time, attacks-v0, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:56:10+00:00", "ended_utc": "2026-11-28T18:56:11+00:00", "load_avg_start": [5.43, 4.23, 3.78]
+== round 5, 4 at a time, benign-browse-v1, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:56:12+00:00", "ended_utc": "2026-11-28T18:56:12+00:00", "load_avg_start": [5.43, 4.23, 3.78
+== round 5, 4 at a time, benign-browse-v1, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:56:12+00:00", "ended_utc": "2026-11-28T18:56:12+00:00", "load_avg_start": [5.43, 4.23, 3.78]
+== round 5, 4 at a time, benign-browse-v1, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:56:12+00:00", "ended_utc": "2026-11-28T18:56:13+00:00", "load_avg_start": [5.43, 4.23, 3.78]
+== round 5, 4 at a time, benign-browse-v1, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:56:13+00:00", "ended_utc": "2026-11-28T18:56:13+00:00", "load_avg_start": [5.43, 4.23, 3.78]
+== round 5, 4 at a time, attacks-v0, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:56:13+00:00", "ended_utc": "2026-11-28T18:56:13+00:00", "load_avg_start": [5.43, 4.23, 3.78
+== round 5, 4 at a time, attacks-v0, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:56:13+00:00", "ended_utc": "2026-11-28T18:56:14+00:00", "load_avg_start": [5.43, 4.23, 3.78]
+== round 5, 4 at a time, attacks-v0, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:56:14+00:00", "ended_utc": "2026-11-28T18:56:14+00:00", "load_avg_start": [5.43, 4.23, 3.78]
+== round 5, 4 at a time, attacks-v0, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:56:14+00:00", "ended_utc": "2026-11-28T18:56:15+00:00", "load_avg_start": [5.55, 4.28, 3.8],
+== round 5, 8 at a time, benign-browse-v1, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:56:15+00:00", "ended_utc": "2026-11-28T18:56:15+00:00", "load_avg_start": [5.55, 4.28, 3.8]
+== round 5, 8 at a time, benign-browse-v1, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:56:15+00:00", "ended_utc": "2026-11-28T18:56:16+00:00", "load_avg_start": [5.55, 4.28, 3.8],
+== round 5, 8 at a time, benign-browse-v1, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:56:16+00:00", "ended_utc": "2026-11-28T18:56:16+00:00", "load_avg_start": [5.55, 4.28, 3.8],
+== round 5, 8 at a time, benign-browse-v1, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:56:16+00:00", "ended_utc": "2026-11-28T18:56:16+00:00", "load_avg_start": [5.55, 4.28, 3.8],
+== round 5, 8 at a time, attacks-v0, control: {"base_url": "http://localhost:13012", "started_utc": "2026-11-28T18:56:16+00:00", "ended_utc": "2026-11-28T18:56:17+00:00", "load_avg_start": [5.55, 4.28, 3.8]
+== round 5, 8 at a time, attacks-v0, inprocess: {"base_url": "http://localhost:8097", "started_utc": "2026-11-28T18:56:17+00:00", "ended_utc": "2026-11-28T18:56:17+00:00", "load_avg_start": [5.55, 4.28, 3.8],
+== round 5, 8 at a time, attacks-v0, worker: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:56:17+00:00", "ended_utc": "2026-11-28T18:56:17+00:00", "load_avg_start": [5.55, 4.28, 3.8],
+== round 5, 8 at a time, attacks-v0, inprocess-pl2: {"base_url": "http://localhost:8099", "started_utc": "2026-11-28T18:56:18+00:00", "ended_utc": "2026-11-28T18:56:18+00:00", "load_avg_start": [5.55, 4.28, 3.8],
+== inprocess stats at end: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":0,"busy":0,"spares":0,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== worker stats at end: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":246,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":4,"busy":0,"spares":4,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== inprocess-pl2 stats at end: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":0,"busy":0,"spares":0,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== load at end: load averages: 5.55 4.28 3.80
+
+== overload events of the worker engine by reason (out/s22-s28-lat-worker.events.jsonl): per-client in-flight cap: 246; in-process engines: 0
+
+# .venv/bin/python tools/step28_latency_summary.py docs/logs/runs/s28-latency   (summary printed again after the tool learned to count refusals apart from rule blocks; same run files)
+== attacks-v0, 1 request(s) at a time
+   control       round 1: n=1054 p50 0.2 p90 0.2 p99 0.4 max 6.9; statuses {200: 1054}; errors 0; load [3.77, 3.68, 3.57] -> [3.77, 3.68, 3.57]
+   control       round 2: n=1054 p50 0.2 p90 0.2 p99 0.3 max 6.1; statuses {200: 1054}; errors 0; load [4.39, 3.83, 3.62] -> [4.39, 3.83, 3.62]
+   control       round 3: n=1054 p50 0.2 p90 0.2 p99 0.3 max 6.2; statuses {200: 1054}; errors 0; load [5.15, 4.02, 3.69] -> [5.15, 4.02, 3.69]
+   control       round 4: n=1054 p50 0.2 p90 0.2 p99 0.4 max 6.3; statuses {200: 1054}; errors 0; load [5.87, 4.23, 3.77] -> [5.87, 4.23, 3.77]
+   control       round 5: n=1054 p50 0.2 p90 0.2 p99 0.3 max 6.3; statuses {200: 1054}; errors 0; load [5.55, 4.24, 3.78] -> [5.55, 4.24, 3.78]
+   control       pooled (5 rounds): n=5270 p50 0.2 p90 0.2 p99 0.4 max 6.9; answers 200 forwarded: 5270
+   inprocess     round 1: n=1054 p50 1.0 p90 1.4 p99 2.3 max 7.0; statuses {200: 100, 403: 954}; errors 0; load [3.77, 3.68, 3.57] -> [3.79, 3.69, 3.57]
+   inprocess     round 2: n=1054 p50 1.0 p90 1.2 p99 2.0 max 9.7; statuses {200: 100, 403: 954}; errors 0; load [4.43, 3.83, 3.62] -> [4.43, 3.83, 3.62]
+   inprocess     round 3: n=1054 p50 1.0 p90 1.4 p99 2.3 max 14.0; statuses {200: 100, 403: 954}; errors 0; load [5.15, 4.02, 3.69] -> [5.14, 4.04, 3.7]
+   inprocess     round 4: n=1054 p50 1.0 p90 1.3 p99 2.0 max 14.0; statuses {200: 100, 403: 954}; errors 0; load [5.87, 4.23, 3.77] -> [5.56, 4.19, 3.76]
+   inprocess     round 5: n=1054 p50 1.0 p90 1.3 p99 1.9 max 13.0; statuses {200: 100, 403: 954}; errors 0; load [5.55, 4.24, 3.78] -> [5.55, 4.24, 3.78]
+   inprocess     pooled (5 rounds): n=5270 p50 1.0 p90 1.3 p99 2.2 max 14.0; answers 200 forwarded: 500, 403 block: 4770
+   worker        round 1: n=1054 p50 1.1 p90 1.4 p99 1.9 max 6.8; statuses {200: 100, 403: 954}; errors 0; load [3.79, 3.69, 3.57] -> [3.79, 3.69, 3.57]
+   worker        round 2: n=1054 p50 1.1 p90 1.3 p99 2.1 max 7.4; statuses {200: 100, 403: 954}; errors 0; load [4.43, 3.83, 3.62] -> [4.43, 3.83, 3.62]
+   worker        round 3: n=1054 p50 1.0 p90 1.3 p99 2.3 max 11.2; statuses {200: 100, 403: 954}; errors 0; load [5.15, 4.02, 3.69] -> [5.15, 4.02, 3.69]
+   worker        round 4: n=1054 p50 1.0 p90 1.3 p99 2.0 max 18.4; statuses {200: 100, 403: 954}; errors 0; load [5.56, 4.19, 3.76] -> [5.56, 4.19, 3.76]
+   worker        round 5: n=1054 p50 1.1 p90 1.4 p99 3.0 max 12.7; statuses {200: 100, 403: 954}; errors 0; load [5.55, 4.24, 3.78] -> [5.43, 4.23, 3.78]
+   worker        pooled (5 rounds): n=5270 p50 1.1 p90 1.4 p99 2.3 max 18.4; answers 200 forwarded: 500, 403 block: 4770
+   inprocess-pl2 round 1: n=1054 p50 1.5 p90 2.3 p99 5.4 max 8.9; statuses {200: 30, 403: 1024}; errors 0; load [3.79, 3.69, 3.57] -> [3.79, 3.69, 3.57]
+   inprocess-pl2 round 2: n=1054 p50 1.4 p90 1.9 p99 3.2 max 9.9; statuses {200: 30, 403: 1024}; errors 0; load [4.43, 3.83, 3.62] -> [4.43, 3.83, 3.62]
+   inprocess-pl2 round 3: n=1054 p50 1.5 p90 2.0 p99 2.9 max 12.7; statuses {200: 30, 403: 1024}; errors 0; load [5.15, 4.02, 3.69] -> [5.15, 4.02, 3.69]
+   inprocess-pl2 round 4: n=1054 p50 1.4 p90 1.8 p99 3.2 max 10.9; statuses {200: 30, 403: 1024}; errors 0; load [5.87, 4.23, 3.77] -> [5.87, 4.23, 3.77]
+   inprocess-pl2 round 5: n=1054 p50 1.3 p90 1.8 p99 5.7 max 13.8; statuses {200: 30, 403: 1024}; errors 0; load [5.43, 4.23, 3.78] -> [5.43, 4.23, 3.78]
+   inprocess-pl2 pooled (5 rounds): n=5270 p50 1.4 p90 2.0 p99 4.5 max 13.8; answers 200 forwarded: 150, 403 block: 5120
+   added latency, difference of the pooled percentiles (target minus control), ms:
+      inprocess     p50 +0.8  p90 +1.1  p99 +1.8
+      worker        p50 +0.9  p90 +1.2  p99 +1.9
+      inprocess-pl2 p50 +1.2  p90 +1.8  p99 +4.1
+   added latency per request (same sample id, same round: target minus control), ms:
+      inprocess     forwarded by the engine: n=500 p50 0.7 p90 1.0 p99 1.5 max 5.1
+      inprocess     blocked by a rule: n=4770 p50 0.8 p90 1.1 p99 1.9 max 13.8
+      inprocess     refused by the engine without a rule decision: n=0
+      inprocess     pairs without two times: 0
+      worker        forwarded by the engine: n=500 p50 0.8 p90 1.1 p99 2.1 max 12.1
+      worker        blocked by a rule: n=4770 p50 0.9 p90 1.2 p99 1.9 max 18.2
+      worker        refused by the engine without a rule decision: n=0
+      worker        pairs without two times: 0
+      inprocess-pl2 forwarded by the engine: n=150 p50 1.0 p90 1.3 p99 1.8 max 2.0
+      inprocess-pl2 blocked by a rule: n=5120 p50 1.2 p90 1.8 p99 3.9 max 13.6
+      inprocess-pl2 refused by the engine without a rule decision: n=0
+      inprocess-pl2 pairs without two times: 0
+== attacks-v0, 4 request(s) at a time
+   control       round 1: n=1054 p50 0.5 p90 0.7 p99 1.4 max 7.1; statuses {200: 1054}; errors 0; load [3.81, 3.69, 3.57] -> [3.81, 3.69, 3.57]
+   control       round 2: n=1054 p50 0.5 p90 0.6 p99 0.9 max 16.3; statuses {200: 1054}; errors 0; load [4.39, 3.83, 3.62] -> [4.39, 3.83, 3.62]
+   control       round 3: n=1054 p50 0.5 p90 0.6 p99 0.9 max 9.0; statuses {200: 1054}; errors 0; load [5.14, 4.04, 3.7] -> [5.14, 4.04, 3.7]
+   control       round 4: n=1054 p50 0.5 p90 0.6 p99 1.1 max 10.7; statuses {200: 1054}; errors 0; load [5.56, 4.19, 3.76] -> [5.56, 4.19, 3.76]
+   control       round 5: n=1054 p50 0.4 p90 0.6 p99 1.0 max 7.9; statuses {200: 1054}; errors 0; load [5.43, 4.23, 3.78] -> [5.43, 4.23, 3.78]
+   control       pooled (5 rounds): n=5270 p50 0.5 p90 0.6 p99 1.0 max 16.3; answers 200 forwarded: 5270
+   inprocess     round 1: n=1054 p50 1.2 p90 1.9 p99 4.8 max 14.5; statuses {200: 100, 403: 954}; errors 0; load [3.81, 3.69, 3.57] -> [3.81, 3.69, 3.57]
+   inprocess     round 2: n=1054 p50 1.0 p90 1.5 p99 2.7 max 9.1; statuses {200: 100, 403: 954}; errors 0; load [4.39, 3.83, 3.62] -> [4.39, 3.83, 3.62]
+   inprocess     round 3: n=1054 p50 1.0 p90 1.4 p99 3.3 max 7.5; statuses {200: 100, 403: 954}; errors 0; load [5.14, 4.04, 3.7] -> [5.14, 4.04, 3.7]
+   inprocess     round 4: n=1054 p50 1.0 p90 1.5 p99 3.2 max 7.5; statuses {200: 100, 403: 954}; errors 0; load [5.56, 4.19, 3.76] -> [5.56, 4.19, 3.76]
+   inprocess     round 5: n=1054 p50 1.0 p90 1.6 p99 3.6 max 13.2; statuses {200: 100, 403: 954}; errors 0; load [5.43, 4.23, 3.78] -> [5.43, 4.23, 3.78]
+   inprocess     pooled (5 rounds): n=5270 p50 1.0 p90 1.6 p99 3.4 max 14.5; answers 200 forwarded: 500, 403 block: 4770
+   worker        round 1: n=1054 p50 1.2 p90 1.9 p99 3.9 max 10.8; statuses {200: 100, 403: 954}; errors 0; load [3.81, 3.69, 3.57] -> [3.81, 3.69, 3.57]
+   worker        round 2: n=1054 p50 1.1 p90 1.5 p99 3.5 max 14.5; statuses {200: 100, 403: 954}; errors 0; load [4.39, 3.83, 3.62] -> [4.39, 3.83, 3.62]
+   worker        round 3: n=1054 p50 1.2 p90 1.6 p99 2.9 max 8.0; statuses {200: 100, 403: 954}; errors 0; load [5.14, 4.04, 3.7] -> [5.14, 4.04, 3.7]
+   worker        round 4: n=1054 p50 1.1 p90 1.5 p99 3.4 max 21.0; statuses {200: 100, 403: 954}; errors 0; load [5.56, 4.19, 3.76] -> [5.51, 4.21, 3.77]
+   worker        round 5: n=1054 p50 1.0 p90 1.4 p99 2.2 max 8.0; statuses {200: 100, 403: 954}; errors 0; load [5.43, 4.23, 3.78] -> [5.55, 4.28, 3.8]
+   worker        pooled (5 rounds): n=5270 p50 1.1 p90 1.5 p99 3.5 max 21.0; answers 200 forwarded: 500, 403 block: 4770
+   inprocess-pl2 round 1: n=1054 p50 1.5 p90 2.3 p99 4.5 max 8.9; statuses {200: 30, 403: 1024}; errors 0; load [3.81, 3.69, 3.57] -> [3.81, 3.69, 3.57]
+   inprocess-pl2 round 2: n=1054 p50 1.5 p90 2.2 p99 3.6 max 8.4; statuses {200: 30, 403: 1024}; errors 0; load [4.39, 3.83, 3.62] -> [4.39, 3.83, 3.62]
+   inprocess-pl2 round 3: n=1054 p50 1.5 p90 2.3 p99 4.3 max 8.6; statuses {200: 30, 403: 1024}; errors 0; load [5.14, 4.04, 3.7] -> [5.14, 4.04, 3.7]
+   inprocess-pl2 round 4: n=1054 p50 1.5 p90 2.4 p99 3.5 max 8.4; statuses {200: 30, 403: 1024}; errors 0; load [5.56, 4.19, 3.76] -> [5.56, 4.19, 3.76]
+   inprocess-pl2 round 5: n=1054 p50 1.5 p90 2.3 p99 7.0 max 24.3; statuses {200: 30, 403: 1024}; errors 0; load [5.55, 4.28, 3.8] -> [5.55, 4.28, 3.8]
+   inprocess-pl2 pooled (5 rounds): n=5270 p50 1.5 p90 2.3 p99 6.2 max 24.3; answers 200 forwarded: 150, 403 block: 5120
+   added latency, difference of the pooled percentiles (target minus control), ms:
+      inprocess     p50 +0.5  p90 +1.0  p99 +2.4
+      worker        p50 +0.6  p90 +0.9  p99 +2.5
+      inprocess-pl2 p50 +1.0  p90 +1.7  p99 +5.2
+   added latency per request (same sample id, same round: target minus control), ms:
+      inprocess     forwarded by the engine: n=500 p50 0.5 p90 0.9 p99 1.9 max 7.1
+      inprocess     blocked by a rule: n=4770 p50 0.6 p90 1.1 p99 2.8 max 12.7
+      inprocess     refused by the engine without a rule decision: n=0
+      inprocess     pairs without two times: 0
+      worker        forwarded by the engine: n=500 p50 0.6 p90 0.9 p99 1.7 max 19.9
+      worker        blocked by a rule: n=4770 p50 0.6 p90 1.1 p99 2.7 max 20.6
+      worker        refused by the engine without a rule decision: n=0
+      worker        pairs without two times: 0
+      inprocess-pl2 forwarded by the engine: n=150 p50 0.8 p90 1.5 p99 2.0 max 2.1
+      inprocess-pl2 blocked by a rule: n=5120 p50 1.0 p90 1.8 p99 3.2 max 24.0
+      inprocess-pl2 refused by the engine without a rule decision: n=0
+      inprocess-pl2 pairs without two times: 0
+== attacks-v0, 8 request(s) at a time
+   control       round 1: n=1054 p50 1.1 p90 1.6 p99 2.4 max 8.3; statuses {200: 1054}; errors 0; load [3.81, 3.69, 3.57] -> [4.46, 3.83, 3.62]
+   control       round 2: n=1054 p50 1.1 p90 1.6 p99 3.8 max 8.3; statuses {200: 1054}; errors 0; load [5.16, 4.0, 3.68] -> [5.16, 4.0, 3.68]
+   control       round 3: n=1054 p50 1.1 p90 1.5 p99 2.3 max 10.6; statuses {200: 1054}; errors 0; load [5.68, 4.17, 3.75] -> [5.68, 4.17, 3.75]
+   control       round 4: n=1054 p50 1.0 p90 1.5 p99 2.3 max 6.7; statuses {200: 1054}; errors 0; load [5.51, 4.21, 3.77] -> [5.51, 4.21, 3.77]
+   control       round 5: n=1054 p50 1.1 p90 1.6 p99 2.4 max 8.7; statuses {200: 1054}; errors 0; load [5.55, 4.28, 3.8] -> [5.55, 4.28, 3.8]
+   control       pooled (5 rounds): n=5270 p50 1.1 p90 1.6 p99 3.3 max 10.6; answers 200 forwarded: 5270
+   inprocess     round 1: n=1054 p50 1.6 p90 2.5 p99 4.4 max 8.6; statuses {200: 100, 403: 954}; errors 0; load [4.46, 3.83, 3.62] -> [4.46, 3.83, 3.62]
+   inprocess     round 2: n=1054 p50 1.5 p90 2.5 p99 5.3 max 9.1; statuses {200: 100, 403: 954}; errors 0; load [5.16, 4.0, 3.68] -> [5.16, 4.0, 3.68]
+   inprocess     round 3: n=1054 p50 1.6 p90 2.6 p99 4.1 max 9.3; statuses {200: 100, 403: 954}; errors 0; load [5.68, 4.17, 3.75] -> [5.68, 4.17, 3.75]
+   inprocess     round 4: n=1054 p50 1.5 p90 2.4 p99 4.3 max 9.9; statuses {200: 100, 403: 954}; errors 0; load [5.51, 4.21, 3.77] -> [5.51, 4.21, 3.77]
+   inprocess     round 5: n=1054 p50 1.4 p90 2.2 p99 4.0 max 8.9; statuses {200: 100, 403: 954}; errors 0; load [5.55, 4.28, 3.8] -> [5.55, 4.28, 3.8]
+   inprocess     pooled (5 rounds): n=5270 p50 1.5 p90 2.5 p99 4.3 max 9.9; answers 200 forwarded: 500, 403 block: 4770
+   worker        round 1: n=1054 p50 1.7 p90 2.6 p99 5.5 max 8.8; statuses {200: 99, 403: 928, 503: 27}; errors 0; load [4.46, 3.83, 3.62] -> [4.46, 3.83, 3.62]
+   worker        round 2: n=1054 p50 2.0 p90 5.3 p99 14.3 max 21.6; statuses {200: 99, 403: 932, 503: 23}; errors 0; load [5.16, 4.0, 3.68] -> [5.16, 4.0, 3.68]
+   worker        round 3: n=1054 p50 1.6 p90 2.4 p99 4.2 max 7.4; statuses {200: 95, 403: 935, 503: 24}; errors 0; load [5.68, 4.17, 3.75] -> [5.68, 4.17, 3.75]
+   worker        round 4: n=1054 p50 1.7 p90 2.8 p99 11.4 max 12.9; statuses {200: 99, 403: 928, 503: 27}; errors 0; load [5.51, 4.21, 3.77] -> [5.51, 4.21, 3.77]
+   worker        round 5: n=1054 p50 1.5 p90 2.1 p99 4.2 max 8.2; statuses {200: 98, 403: 940, 503: 16}; errors 0; load [5.55, 4.28, 3.8] -> [5.55, 4.28, 3.8]
+   worker        pooled (5 rounds): n=5270 p50 1.7 p90 2.8 p99 9.1 max 21.6; answers 200 forwarded: 490, 403 block: 4663, 503 overload: 117
+   inprocess-pl2 round 1: n=1054 p50 1.9 p90 3.2 p99 6.8 max 10.5; statuses {200: 30, 403: 1024}; errors 0; load [4.46, 3.83, 3.62] -> [4.46, 3.83, 3.62]
+   inprocess-pl2 round 2: n=1054 p50 2.0 p90 3.3 p99 9.6 max 17.4; statuses {200: 30, 403: 1024}; errors 0; load [5.16, 4.0, 3.68] -> [5.16, 4.0, 3.68]
+   inprocess-pl2 round 3: n=1054 p50 2.1 p90 3.4 p99 11.3 max 19.3; statuses {200: 30, 403: 1024}; errors 0; load [5.68, 4.17, 3.75] -> [5.68, 4.17, 3.75]
+   inprocess-pl2 round 4: n=1054 p50 2.0 p90 3.3 p99 7.0 max 9.7; statuses {200: 30, 403: 1024}; errors 0; load [5.51, 4.21, 3.77] -> [5.51, 4.21, 3.77]
+   inprocess-pl2 round 5: n=1054 p50 2.3 p90 4.4 p99 8.4 max 22.4; statuses {200: 30, 403: 1024}; errors 0; load [5.55, 4.28, 3.8] -> [5.55, 4.28, 3.8]
+   inprocess-pl2 pooled (5 rounds): n=5270 p50 2.0 p90 3.5 p99 8.7 max 22.4; answers 200 forwarded: 150, 403 block: 5120
+   added latency, difference of the pooled percentiles (target minus control), ms:
+      inprocess     p50 +0.4  p90 +0.9  p99 +1.0
+      worker        p50 +0.6  p90 +1.2  p99 +5.8
+      inprocess-pl2 p50 +0.9  p90 +1.9  p99 +5.4
+   added latency per request (same sample id, same round: target minus control), ms:
+      inprocess     forwarded by the engine: n=500 p50 0.4 p90 1.2 p99 2.3 max 4.4
+      inprocess     blocked by a rule: n=4770 p50 0.5 p90 1.4 p99 2.8 max 6.3
+      inprocess     refused by the engine without a rule decision: n=0
+      inprocess     pairs without two times: 0
+      worker        forwarded by the engine: n=490 p50 0.5 p90 1.4 p99 3.1 max 7.2
+      worker        blocked by a rule: n=4663 p50 0.7 p90 1.8 p99 8.3 max 20.8
+      worker        refused by the engine without a rule decision: n=117 p50 -0.5 p90 0.1 p99 2.8 max 3.6; 503 overload: 117
+      worker        pairs without two times: 0
+      inprocess-pl2 forwarded by the engine: n=150 p50 0.9 p90 2.0 p99 3.8 max 3.9
+      inprocess-pl2 blocked by a rule: n=5120 p50 1.0 p90 2.4 p99 5.9 max 21.7
+      inprocess-pl2 refused by the engine without a rule decision: n=0
+      inprocess-pl2 pairs without two times: 0
+== benign-browse-v1, 1 request(s) at a time
+   control       round 1: n=774 p50 0.2 p90 0.3 p99 0.4 max 7.1; statuses {200: 774}; errors 0; load [3.67, 3.66, 3.56] -> [3.67, 3.66, 3.56]
+   control       round 2: n=774 p50 0.2 p90 0.3 p99 0.4 max 7.4; statuses {200: 774}; errors 0; load [4.43, 3.83, 3.62] -> [4.43, 3.83, 3.62]
+   control       round 3: n=774 p50 0.2 p90 0.3 p99 0.3 max 7.2; statuses {200: 774}; errors 0; load [5.16, 4.0, 3.68] -> [5.15, 4.02, 3.69]
+   control       round 4: n=774 p50 0.2 p90 0.2 p99 0.4 max 6.0; statuses {200: 774}; errors 0; load [5.68, 4.17, 3.75] -> [5.68, 4.17, 3.75]
+   control       round 5: n=774 p50 0.2 p90 0.3 p99 0.6 max 5.8; statuses {200: 774}; errors 0; load [5.51, 4.21, 3.77] -> [5.51, 4.21, 3.77]
+   control       pooled (5 rounds): n=3870 p50 0.2 p90 0.3 p99 0.4 max 7.4; answers 200 forwarded: 3870
+   inprocess     round 1: n=774 p50 1.2 p90 1.6 p99 2.7 max 9.1; statuses {200: 650, 403: 124}; errors 0; load [3.77, 3.68, 3.57] -> [3.77, 3.68, 3.57]
+   inprocess     round 2: n=774 p50 1.1 p90 1.5 p99 2.6 max 22.0; statuses {200: 650, 403: 124}; errors 0; load [4.46, 3.83, 3.62] -> [4.46, 3.83, 3.62]
+   inprocess     round 3: n=774 p50 1.0 p90 1.4 p99 2.6 max 14.6; statuses {200: 650, 403: 124}; errors 0; load [5.15, 4.02, 3.69] -> [5.15, 4.02, 3.69]
+   inprocess     round 4: n=774 p50 1.1 p90 1.5 p99 2.7 max 10.4; statuses {200: 650, 403: 124}; errors 0; load [5.68, 4.17, 3.75] -> [5.87, 4.23, 3.77]
+   inprocess     round 5: n=774 p50 1.1 p90 1.5 p99 3.0 max 12.8; statuses {200: 650, 403: 124}; errors 0; load [5.51, 4.21, 3.77] -> [5.51, 4.21, 3.77]
+   inprocess     pooled (5 rounds): n=3870 p50 1.1 p90 1.5 p99 2.7 max 22.0; answers 200 forwarded: 3250, 403 block: 620
+   worker        round 1: n=774 p50 1.2 p90 1.7 p99 2.7 max 7.2; statuses {200: 650, 403: 124}; errors 0; load [3.77, 3.68, 3.57] -> [3.77, 3.68, 3.57]
+   worker        round 2: n=774 p50 1.1 p90 1.6 p99 2.8 max 8.0; statuses {200: 650, 403: 124}; errors 0; load [4.46, 3.83, 3.62] -> [4.46, 3.83, 3.62]
+   worker        round 3: n=774 p50 1.1 p90 1.5 p99 2.6 max 12.2; statuses {200: 650, 403: 124}; errors 0; load [5.16, 4.0, 3.68] -> [5.16, 4.0, 3.68]
+   worker        round 4: n=774 p50 1.1 p90 1.5 p99 2.6 max 15.8; statuses {200: 650, 403: 124}; errors 0; load [5.87, 4.23, 3.77] -> [5.87, 4.23, 3.77]
+   worker        round 5: n=774 p50 1.1 p90 1.5 p99 2.3 max 14.5; statuses {200: 650, 403: 124}; errors 0; load [5.51, 4.21, 3.77] -> [5.55, 4.24, 3.78]
+   worker        pooled (5 rounds): n=3870 p50 1.1 p90 1.6 p99 2.7 max 15.8; answers 200 forwarded: 3250, 403 block: 620
+   inprocess-pl2 round 1: n=774 p50 1.7 p90 2.4 p99 4.5 max 8.8; statuses {200: 650, 403: 124}; errors 0; load [3.77, 3.68, 3.57] -> [3.77, 3.68, 3.57]
+   inprocess-pl2 round 2: n=774 p50 1.6 p90 2.2 p99 4.2 max 6.9; statuses {200: 650, 403: 124}; errors 0; load [4.46, 3.83, 3.62] -> [4.43, 3.83, 3.62]
+   inprocess-pl2 round 3: n=774 p50 1.5 p90 2.0 p99 4.2 max 10.8; statuses {200: 650, 403: 124}; errors 0; load [5.16, 4.0, 3.68] -> [5.16, 4.0, 3.68]
+   inprocess-pl2 round 4: n=774 p50 1.4 p90 2.0 p99 4.0 max 11.4; statuses {200: 650, 403: 124}; errors 0; load [5.68, 4.17, 3.75] -> [5.68, 4.17, 3.75]
+   inprocess-pl2 round 5: n=774 p50 1.5 p90 2.1 p99 4.3 max 12.9; statuses {200: 650, 403: 124}; errors 0; load [5.55, 4.24, 3.78] -> [5.55, 4.24, 3.78]
+   inprocess-pl2 pooled (5 rounds): n=3870 p50 1.5 p90 2.2 p99 4.3 max 12.9; answers 200 forwarded: 3250, 403 block: 620
+   added latency, difference of the pooled percentiles (target minus control), ms:
+      inprocess     p50 +0.9  p90 +1.2  p99 +2.3
+      worker        p50 +0.9  p90 +1.3  p99 +2.3
+      inprocess-pl2 p50 +1.3  p90 +1.9  p99 +3.9
+   added latency per request (same sample id, same round: target minus control), ms:
+      inprocess     forwarded by the engine: n=3250 p50 0.9 p90 1.3 p99 2.4 max 21.8
+      inprocess     blocked by a rule: n=620 p50 0.9 p90 1.3 p99 1.7 max 14.4
+      inprocess     refused by the engine without a rule decision: n=0
+      inprocess     pairs without two times: 0
+      worker        forwarded by the engine: n=3250 p50 0.9 p90 1.4 p99 2.5 max 15.6
+      worker        blocked by a rule: n=620 p50 1.0 p90 1.5 p99 1.7 max 12.0
+      worker        refused by the engine without a rule decision: n=0
+      worker        pairs without two times: 0
+      inprocess-pl2 forwarded by the engine: n=3250 p50 1.3 p90 1.8 p99 4.1 max 12.7
+      inprocess-pl2 blocked by a rule: n=620 p50 1.4 p90 2.2 p99 2.6 max 10.6
+      inprocess-pl2 refused by the engine without a rule decision: n=0
+      inprocess-pl2 pairs without two times: 0
+== benign-browse-v1, 4 request(s) at a time
+   control       round 1: n=774 p50 0.5 p90 0.7 p99 3.6 max 7.7; statuses {200: 774}; errors 0; load [3.79, 3.69, 3.57] -> [3.79, 3.69, 3.57]
+   control       round 2: n=774 p50 0.5 p90 0.7 p99 0.9 max 6.6; statuses {200: 774}; errors 0; load [4.39, 3.83, 3.62] -> [4.39, 3.83, 3.62]
+   control       round 3: n=774 p50 0.5 p90 0.7 p99 1.0 max 6.8; statuses {200: 774}; errors 0; load [5.14, 4.04, 3.7] -> [5.14, 4.04, 3.7]
+   control       round 4: n=774 p50 0.5 p90 0.7 p99 1.0 max 6.9; statuses {200: 774}; errors 0; load [5.56, 4.19, 3.76] -> [5.56, 4.19, 3.76]
+   control       round 5: n=774 p50 0.5 p90 0.7 p99 0.9 max 6.0; statuses {200: 774}; errors 0; load [5.43, 4.23, 3.78] -> [5.43, 4.23, 3.78]
+   control       pooled (5 rounds): n=3870 p50 0.5 p90 0.7 p99 1.0 max 7.7; answers 200 forwarded: 3870
+   inprocess     round 1: n=774 p50 1.1 p90 1.9 p99 3.5 max 9.4; statuses {200: 650, 403: 124}; errors 0; load [3.79, 3.69, 3.57] -> [3.79, 3.69, 3.57]
+   inprocess     round 2: n=774 p50 1.1 p90 1.9 p99 7.1 max 9.3; statuses {200: 650, 403: 124}; errors 0; load [4.39, 3.83, 3.62] -> [4.39, 3.83, 3.62]
+   inprocess     round 3: n=774 p50 1.0 p90 1.6 p99 2.6 max 9.3; statuses {200: 650, 403: 124}; errors 0; load [5.14, 4.04, 3.7] -> [5.14, 4.04, 3.7]
+   inprocess     round 4: n=774 p50 1.0 p90 1.6 p99 2.7 max 8.6; statuses {200: 650, 403: 124}; errors 0; load [5.56, 4.19, 3.76] -> [5.56, 4.19, 3.76]
+   inprocess     round 5: n=774 p50 1.0 p90 1.6 p99 2.9 max 7.1; statuses {200: 650, 403: 124}; errors 0; load [5.43, 4.23, 3.78] -> [5.43, 4.23, 3.78]
+   inprocess     pooled (5 rounds): n=3870 p50 1.1 p90 1.7 p99 3.0 max 9.4; answers 200 forwarded: 3250, 403 block: 620
+   worker        round 1: n=774 p50 1.2 p90 2.0 p99 4.0 max 10.4; statuses {200: 650, 403: 124}; errors 0; load [3.81, 3.69, 3.57] -> [3.81, 3.69, 3.57]
+   worker        round 2: n=774 p50 1.1 p90 1.8 p99 2.9 max 8.9; statuses {200: 650, 403: 124}; errors 0; load [4.39, 3.83, 3.62] -> [4.39, 3.83, 3.62]
+   worker        round 3: n=774 p50 1.1 p90 1.7 p99 2.8 max 7.7; statuses {200: 650, 403: 124}; errors 0; load [5.14, 4.04, 3.7] -> [5.14, 4.04, 3.7]
+   worker        round 4: n=774 p50 1.1 p90 1.8 p99 6.8 max 20.8; statuses {200: 650, 403: 124}; errors 0; load [5.56, 4.19, 3.76] -> [5.56, 4.19, 3.76]
+   worker        round 5: n=774 p50 1.1 p90 1.8 p99 2.9 max 7.4; statuses {200: 650, 403: 124}; errors 0; load [5.43, 4.23, 3.78] -> [5.43, 4.23, 3.78]
+   worker        pooled (5 rounds): n=3870 p50 1.1 p90 1.8 p99 3.1 max 20.8; answers 200 forwarded: 3250, 403 block: 620
+   inprocess-pl2 round 1: n=774 p50 1.7 p90 2.7 p99 5.6 max 8.3; statuses {200: 650, 403: 124}; errors 0; load [3.81, 3.69, 3.57] -> [3.81, 3.69, 3.57]
+   inprocess-pl2 round 2: n=774 p50 1.6 p90 2.4 p99 4.5 max 9.3; statuses {200: 650, 403: 124}; errors 0; load [4.39, 3.83, 3.62] -> [4.39, 3.83, 3.62]
+   inprocess-pl2 round 3: n=774 p50 1.7 p90 2.7 p99 8.0 max 21.6; statuses {200: 650, 403: 124}; errors 0; load [5.14, 4.04, 3.7] -> [5.14, 4.04, 3.7]
+   inprocess-pl2 round 4: n=774 p50 1.6 p90 2.5 p99 6.7 max 19.1; statuses {200: 650, 403: 124}; errors 0; load [5.56, 4.19, 3.76] -> [5.56, 4.19, 3.76]
+   inprocess-pl2 round 5: n=774 p50 1.5 p90 2.2 p99 4.6 max 7.2; statuses {200: 650, 403: 124}; errors 0; load [5.43, 4.23, 3.78] -> [5.43, 4.23, 3.78]
+   inprocess-pl2 pooled (5 rounds): n=3870 p50 1.6 p90 2.5 p99 5.2 max 21.6; answers 200 forwarded: 3250, 403 block: 620
+   added latency, difference of the pooled percentiles (target minus control), ms:
+      inprocess     p50 +0.6  p90 +1.0  p99 +2.0
+      worker        p50 +0.6  p90 +1.1  p99 +2.1
+      inprocess-pl2 p50 +1.1  p90 +1.8  p99 +4.2
+   added latency per request (same sample id, same round: target minus control), ms:
+      inprocess     forwarded by the engine: n=3250 p50 0.6 p90 1.2 p99 2.2 max 8.5
+      inprocess     blocked by a rule: n=620 p50 0.6 p90 1.1 p99 1.9 max 9.0
+      inprocess     refused by the engine without a rule decision: n=0
+      inprocess     pairs without two times: 0
+      worker        forwarded by the engine: n=3250 p50 0.6 p90 1.3 p99 2.4 max 20.3
+      worker        blocked by a rule: n=620 p50 0.8 p90 1.3 p99 2.1 max 20.4
+      worker        refused by the engine without a rule decision: n=0
+      worker        pairs without two times: 0
+      inprocess-pl2 forwarded by the engine: n=3250 p50 1.1 p90 1.9 p99 4.1 max 20.9
+      inprocess-pl2 blocked by a rule: n=620 p50 1.2 p90 2.1 p99 3.2 max 5.1
+      inprocess-pl2 refused by the engine without a rule decision: n=0
+      inprocess-pl2 pairs without two times: 0
+== benign-browse-v1, 8 request(s) at a time
+   control       round 1: n=774 p50 1.1 p90 1.6 p99 3.4 max 6.2; statuses {200: 774}; errors 0; load [3.81, 3.69, 3.57] -> [3.81, 3.69, 3.57]
+   control       round 2: n=774 p50 1.1 p90 1.7 p99 6.5 max 8.2; statuses {200: 774}; errors 0; load [5.16, 4.0, 3.68] -> [5.16, 4.0, 3.68]
+   control       round 3: n=774 p50 1.0 p90 1.5 p99 6.4 max 8.1; statuses {200: 774}; errors 0; load [5.68, 4.17, 3.75] -> [5.68, 4.17, 3.75]
+   control       round 4: n=774 p50 1.0 p90 1.5 p99 4.8 max 7.9; statuses {200: 774}; errors 0; load [5.51, 4.21, 3.77] -> [5.51, 4.21, 3.77]
+   control       round 5: n=774 p50 0.9 p90 1.3 p99 5.8 max 7.4; statuses {200: 774}; errors 0; load [5.55, 4.28, 3.8] -> [5.55, 4.28, 3.8]
+   control       pooled (5 rounds): n=3870 p50 1.0 p90 1.5 p99 4.8 max 8.2; answers 200 forwarded: 3870
+   inprocess     round 1: n=774 p50 1.6 p90 2.9 p99 7.5 max 8.5; statuses {200: 650, 403: 124}; errors 0; load [3.81, 3.69, 3.57] -> [3.81, 3.69, 3.57]
+   inprocess     round 2: n=774 p50 1.8 p90 2.9 p99 7.9 max 9.6; statuses {200: 650, 403: 124}; errors 0; load [4.39, 3.83, 3.62] -> [4.39, 3.83, 3.62]
+   inprocess     round 3: n=774 p50 1.7 p90 2.8 p99 14.3 max 15.5; statuses {200: 650, 403: 124}; errors 0; load [5.68, 4.17, 3.75] -> [5.68, 4.17, 3.75]
+   inprocess     round 4: n=774 p50 1.6 p90 2.7 p99 7.8 max 9.8; statuses {200: 650, 403: 124}; errors 0; load [5.51, 4.21, 3.77] -> [5.51, 4.21, 3.77]
+   inprocess     round 5: n=774 p50 1.7 p90 2.8 p99 5.2 max 7.6; statuses {200: 650, 403: 124}; errors 0; load [5.55, 4.28, 3.8] -> [5.55, 4.28, 3.8]
+   inprocess     pooled (5 rounds): n=3870 p50 1.7 p90 2.8 p99 7.4 max 15.5; answers 200 forwarded: 3250, 403 block: 620
+   worker        round 1: n=774 p50 1.7 p90 2.7 p99 6.6 max 8.3; statuses {200: 647, 403: 101, 503: 26}; errors 0; load [3.81, 3.69, 3.57] -> [3.81, 3.69, 3.57]
+   worker        round 2: n=774 p50 1.6 p90 2.6 p99 6.8 max 8.3; statuses {200: 650, 403: 94, 503: 30}; errors 0; load [4.39, 3.83, 3.62] -> [4.39, 3.83, 3.62]
+   worker        round 3: n=774 p50 1.8 p90 2.9 p99 14.0 max 15.7; statuses {200: 649, 403: 103, 503: 22}; errors 0; load [5.14, 4.04, 3.7] -> [5.68, 4.17, 3.75]
+   worker        round 4: n=774 p50 1.7 p90 2.7 p99 6.9 max 8.2; statuses {200: 650, 403: 103, 503: 21}; errors 0; load [5.51, 4.21, 3.77] -> [5.51, 4.21, 3.77]
+   worker        round 5: n=774 p50 1.6 p90 2.5 p99 7.0 max 8.8; statuses {200: 649, 403: 95, 503: 30}; errors 0; load [5.55, 4.28, 3.8] -> [5.55, 4.28, 3.8]
+   worker        pooled (5 rounds): n=3870 p50 1.7 p90 2.7 p99 7.2 max 15.7; answers 200 forwarded: 3245, 403 block: 496, 503 overload: 129
+   inprocess-pl2 round 1: n=774 p50 2.5 p90 4.6 p99 12.1 max 14.0; statuses {200: 650, 403: 124}; errors 0; load [3.81, 3.69, 3.57] -> [3.81, 3.69, 3.57]
+   inprocess-pl2 round 2: n=774 p50 2.1 p90 3.8 p99 7.2 max 8.6; statuses {200: 650, 403: 124}; errors 0; load [4.39, 3.83, 3.62] -> [5.16, 4.0, 3.68]
+   inprocess-pl2 round 3: n=774 p50 2.2 p90 4.0 p99 9.5 max 11.8; statuses {200: 650, 403: 124}; errors 0; load [5.68, 4.17, 3.75] -> [5.68, 4.17, 3.75]
+   inprocess-pl2 round 4: n=774 p50 1.9 p90 3.6 p99 6.3 max 7.0; statuses {200: 650, 403: 124}; errors 0; load [5.51, 4.21, 3.77] -> [5.51, 4.21, 3.77]
+   inprocess-pl2 round 5: n=774 p50 2.1 p90 3.7 p99 7.9 max 9.1; statuses {200: 650, 403: 124}; errors 0; load [5.55, 4.28, 3.8] -> [5.55, 4.28, 3.8]
+   inprocess-pl2 pooled (5 rounds): n=3870 p50 2.2 p90 4.0 p99 7.7 max 14.0; answers 200 forwarded: 3250, 403 block: 620
+   added latency, difference of the pooled percentiles (target minus control), ms:
+      inprocess     p50 +0.7  p90 +1.3  p99 +2.6
+      worker        p50 +0.7  p90 +1.2  p99 +2.4
+      inprocess-pl2 p50 +1.2  p90 +2.5  p99 +2.9
+   added latency per request (same sample id, same round: target minus control), ms:
+      inprocess     forwarded by the engine: n=3250 p50 0.7 p90 1.8 p99 3.7 max 14.9
+      inprocess     blocked by a rule: n=620 p50 0.6 p90 1.5 p99 2.6 max 13.4
+      inprocess     refused by the engine without a rule decision: n=0
+      inprocess     pairs without two times: 0
+      worker        forwarded by the engine: n=3245 p50 0.7 p90 1.7 p99 2.9 max 14.9
+      worker        blocked by a rule: n=496 p50 0.8 p90 1.6 p99 2.3 max 3.2
+      worker        refused by the engine without a rule decision: n=129 p50 -0.4 p90 0.1 p99 0.6 max 0.7; 503 overload: 129
+      worker        pairs without two times: 0
+      inprocess-pl2 forwarded by the engine: n=3250 p50 1.1 p90 2.9 p99 5.6 max 10.2
+      inprocess-pl2 blocked by a rule: n=620 p50 1.2 p90 2.5 p99 3.9 max 5.1
+      inprocess-pl2 refused by the engine without a rule decision: n=0
+      inprocess-pl2 pairs without two times: 0
+S28-LATENCY-DONE

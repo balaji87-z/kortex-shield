@@ -12,8 +12,9 @@ Prints, per dataset and load level:
     minus control);
   - the added latency per request: the same sample id in the same round,
     time through the target minus time through the control; p50, p90, p99
-    of those differences, for the requests the target forwarded and for the
-    requests it blocked.
+    of those differences, apart for the requests the target forwarded, the
+    requests a rule blocked, and the requests the engine refused without a
+    rule decision (for example 503 overload).
 Percentiles are nearest-rank. Nothing is dropped: requests without a time
 (client errors) are counted and listed.
 """
@@ -87,7 +88,12 @@ def report(base):
                            + (f" ({', '.join(errors[:5])})" if errors else "") + f"; {load_avg(meta)}")
                 everything += times
             pooled[target] = everything
-            out.append(f"   {target:13s} pooled ({len(rounds)} rounds): {stats(everything)}")
+            answers = collections.Counter()
+            for rnd in rounds:
+                for r in runs[(dataset, workers, target, rnd)][0]:
+                    answers[f"{r.get('status')} {r.get('engine_decision') or 'forwarded'}"] += 1
+            out.append(f"   {target:13s} pooled ({len(rounds)} rounds): {stats(everything)}; answers "
+                       + ", ".join(f"{k}: {v}" for k, v in sorted(answers.items())))
         if "control" not in pooled:
             continue
         out.append("   added latency, difference of the pooled percentiles (target minus control), ms:")
@@ -97,7 +103,8 @@ def report(base):
                 out.append(f"      {target:13s} p50 {d[0]:+.1f}  p90 {d[1]:+.1f}  p99 {d[2]:+.1f}")
         out.append("   added latency per request (same sample id, same round: target minus control), ms:")
         for target in TARGETS[1:]:
-            fwd, blk, other = [], [], 0
+            fwd, blk, ref, other = [], [], [], 0
+            refusals = collections.Counter()
             for rnd in sorted(k[3] for k in runs if k[:3] == (dataset, workers, target)):
                 if (dataset, workers, "control", rnd) not in runs:
                     continue
@@ -108,13 +115,18 @@ def report(base):
                         other += 1
                         continue
                     diff = r["elapsed_ms"] - c["elapsed_ms"]
-                    if r.get("engine_decision"):
+                    if r.get("engine_decision") == "block":
                         blk.append(diff)
+                    elif r.get("engine_decision"):
+                        ref.append(diff)
+                        refusals[f"{r.get('status')} {r['engine_decision']}"] += 1
                     else:
                         fwd.append(diff)
-            if fwd or blk:
+            if fwd or blk or ref:
                 out.append(f"      {target:13s} forwarded by the engine: {stats(fwd)}")
-                out.append(f"      {target:13s} answered by the engine itself (block or refusal): {stats(blk)}")
+                out.append(f"      {target:13s} blocked by a rule: {stats(blk)}")
+                out.append(f"      {target:13s} refused by the engine without a rule decision: {stats(ref)}"
+                           + ("; " + ", ".join(f"{k}: {v}" for k, v in sorted(refusals.items())) if refusals else ""))
                 out.append(f"      {target:13s} pairs without two times: {other}")
     return out
 

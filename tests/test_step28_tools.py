@@ -109,8 +109,15 @@ def test_latency_report_pairs_requests_by_id_and_round(tmp_path):
                              {"id": "b", "status": 200, "elapsed_ms": 2.0, "engine_decision": None}])
     run("inprocess-w1-r1-ds", [{"id": "a", "status": 200, "elapsed_ms": 1.5, "engine_decision": None},
                                {"id": "b", "status": 403, "elapsed_ms": 1.0, "engine_decision": "block"}])
+    run("worker-w1-r1-ds", [{"id": "a", "status": 503, "elapsed_ms": 1.25, "engine_decision": "overload"},
+                            {"id": "b", "status": 403, "elapsed_ms": 1.0, "engine_decision": "block"}])
     text = "\n".join(s.report(str(tmp_path)))
     assert "== ds, 1 request(s) at a time" in text
     assert "inprocess     forwarded by the engine: n=1 p50 0.5" in text
-    assert "inprocess     answered by the engine itself (block or refusal): n=1 p50 -1.0" in text
+    assert "inprocess     blocked by a rule: n=1 p50 -1.0" in text
+    assert "inprocess     refused by the engine without a rule decision: n=0" in text
     assert "inprocess     p50 +0.0  p90 -0.5  p99 -0.5" in text
+    assert "answers 200 forwarded: 1, 403 block: 1" in text
+    assert "worker        forwarded by the engine: n=0" in text
+    assert "worker        refused by the engine without a rule decision: n=1 p50 0.2" in text
+    assert "503 overload: 1" in text

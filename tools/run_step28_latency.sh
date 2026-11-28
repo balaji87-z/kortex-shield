@@ -1,12 +1,15 @@
 #!/bin/bash
 # Step-28 T4 (A6): request time through the engine against the no-WAF
 # control. Client (kortex_eval.runner), engine and backend on this host.
-# Backend: tools/parsing-diff-gobackend (Go net/http, answers every request;
-# concurrent, so it is not the bottleneck at 8 requests at a time).
+# Backend: tools/latency-backend (Go net/http, reads the request and answers
+# 200 at once; concurrent, so it is not the bottleneck at 8 requests at a
+# time). The first attempt used tools/parsing-diff-gobackend, which waits
+# 150 ms on every connection (docs/logs/step28-latency-attempt1.txt).
 # Targets: control (the backend directly), inprocess and worker (engine,
 # blocking, PL1), inprocess-pl2 (engine in-process, PL2). Datasets:
-# benign-browse-v1 (774, natural benign) and attacks-v0 (1,054). Load: 1 and
-# 8 requests at a time. Five rounds; within a round the targets run one after
+# benign-browse-v1 (774, natural benign) and attacks-v0 (1,054). Load: 1, 4
+# and 8 requests at a time (LOADS; 4 is the engine's per-client limit for
+# requests in inspection, 8 is above it). Five rounds; within a round the targets run one after
 # another, in an order that rotates by one each round. The runner records
 # every request's time and the load averages (rule 38).
 # Durable files: docs/logs/runs/s28-latency/<run>/ (responses.jsonl, run.json).
@@ -15,20 +18,21 @@ set -u
 cd "$(dirname "$0")/.."
 . tools/step22_lib.sh
 ROUNDS=${1:-5}
+LOADS=${LOADS:-1 4 8}
 BACKEND_PORT=13012
-LOG=docs/logs/step28-latency.txt; DUR=docs/logs/runs/s28-latency; mkdir -p out $DUR; : > $LOG
-echo "# Step-28 A6: request time through the engine against the no-WAF control; $ROUNDS rounds; 1 and 8 requests at a time" | tee -a $LOG
+LOG=docs/logs/step28-latency.txt; DUR=docs/logs/runs/s28-latency; rm -rf $DUR out/s28-lat; mkdir -p out $DUR; : > $LOG
+echo "# Step-28 A6: request time through the engine against the no-WAF control; $ROUNDS rounds; requests at a time: $LOADS" | tee -a $LOG
 echo "== $(date -u +%FT%TZ), $(sw_vers -productName) $(sw_vers -productVersion) $(uname -srm), $(sysctl -n machdep.cpu.brand_string) $(sysctl -n hw.ncpu) cores, $(go version), $($PY --version), load at start: $(uptime | sed 's/.*load/load/')" | tee -a $LOG
 echo "== git $(git rev-parse HEAD), tracked paths changed under engine/: $(git status --porcelain engine | wc -l | tr -d ' ')" | tee -a $LOG
 for P in $BACKEND_PORT 8097 8098 8099; do
   if curl -s -o /dev/null --max-time 1 http://127.0.0.1:$P/; then echo "port $P already answers" | tee -a $LOG; exit 1; fi
 done
 build_engine $LOG || exit 1
-(cd tools/parsing-diff-gobackend && go build -buildvcs=false -o ../../out/parsing-diff-gobackend .) || { echo "GO BACKEND BUILD FAILED" | tee -a $LOG; exit 1; }
-out/parsing-diff-gobackend $BACKEND_PORT > out/s28-latency-backend.log 2>&1 &
+(cd tools/latency-backend && go build -buildvcs=false -o ../../out/latency-backend .) || { echo "GO BACKEND BUILD FAILED" | tee -a $LOG; exit 1; }
+out/latency-backend $BACKEND_PORT > out/s28-latency-backend.log 2>&1 &
 BACKEND_PID=$!
 for i in $(seq 1 40); do curl -s -o /dev/null --max-time 1 http://127.0.0.1:$BACKEND_PORT/ && break; sleep 0.25; done
-echo "== backend: out/parsing-diff-gobackend sha256 $(sha256_of out/parsing-diff-gobackend) on 127.0.0.1:$BACKEND_PORT" | tee -a $LOG
+echo "== backend: out/latency-backend (tools/latency-backend) sha256 $(sha256_of out/latency-backend) on 127.0.0.1:$BACKEND_PORT" | tee -a $LOG
 STUB_PORT=$BACKEND_PORT start_engine s28-lat-inprocess inprocess 8097 1 2000 out/s28-lat-inprocess.engine.log || exit 1
 PID_IN=$ENGINE_PID; config_proof "inprocess" 8097 $LOG
 STUB_PORT=$BACKEND_PORT start_engine s28-lat-worker worker 8098 1 2000 out/s28-lat-worker.engine.log || exit 1
@@ -46,7 +50,7 @@ for T in "${TARGETS[@]}"; do
 done
 echo "== warm-up done (774 requests per target, not recorded); load: $(uptime | sed 's/.*load/load/')" | tee -a $LOG
 for R in $(seq 1 $ROUNDS); do
-  for W in 1 8; do
+  for W in $LOADS; do
     for DS in benign-browse-v1 attacks-v0; do
       for I in 0 1 2 3; do
         T=${TARGETS[$(( (I + R - 1) % 4 ))]}
