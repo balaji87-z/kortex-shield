@@ -10,6 +10,11 @@ import (
 	"time"
 )
 
+// testSpawnGate, when set by a test, is called by a background replacement
+// spawn before it starts the worker, so a test can hold the spawn at a known
+// point (rule 48). Nil outside tests.
+var testSpawnGate func()
+
 type pool struct {
 	mu       sync.Mutex
 	idle     []*workerHandle
@@ -74,6 +79,9 @@ func (p *pool) kill(wk *workerHandle) {
 	p.mu.Unlock()
 	go func() {
 		wk.stop()
+		if testSpawnGate != nil {
+			testSpawnGate()
+		}
 		nw, err := spawnWorker()
 		if err != nil {
 			return
@@ -95,6 +103,9 @@ func (p *pool) retire(wk *workerHandle) {
 	p.mu.Unlock()
 	go func() {
 		wk.stop()
+		if testSpawnGate != nil {
+			testSpawnGate()
+		}
 		nw, err := spawnWorker()
 		if err != nil {
 			return

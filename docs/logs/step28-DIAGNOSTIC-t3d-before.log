@@ -1,0 +1,32 @@
+# step-28 T1 DIAGNOSTIC: the T3d scenario with the replacement worker released shortly before the test ends, BEFORE the fix (engine 4a03c08fc13ca3c9337cfd008750910d6cf8b0a7 plus the hook and the tests); 2026-11-28T18:08Z to 18:12Z; go version go1.27.4 darwin/arm64
+# cd engine && KORTEX_DIAG_T3D=1 KORTEX_DIAG_T3D_DELAY_US=<d> go test -run 'TestDiagT3dLateWorkerStart' -count=<n> -timeout 900s -v .
+# columns: delay between the release of the held spawn and the end of the test; runs; runs that failed; TempDir cleanup errors 'directory not empty';
+#          late workers that could not create the audit log (directory already gone); late workers whose rule load failed (audit log gone)
+# first reading, release at cleanup time (no delay): 50 runs and 500 runs
+delay_us=0(cleanup) runs=50 FAIL 0 dir-not-empty 0 touch-failed+load-failed lines 80
+delay_us=0(cleanup) runs=500 FAIL 0 dir-not-empty 0 touch-failed 440 load-failed 440
+delay_us=2000 runs=40 FAIL 0 dir-not-empty 0 touch-failed 40 load-failed 40
+delay_us=3000 runs=150 FAIL 0 dir-not-empty 0 touch-failed 150 load-failed 150
+delay_us=3500 runs=150 FAIL 2 dir-not-empty 2 touch-failed 141 load-failed 148
+delay_us=4000 runs=150 FAIL 5 dir-not-empty 5 touch-failed 74 load-failed 145
+delay_us=4500 runs=150 FAIL 5 dir-not-empty 5 touch-failed 91 load-failed 145
+delay_us=5000 runs=40 FAIL 0 dir-not-empty 0 touch-failed 3 load-failed 40
+delay_us=8000 runs=40 FAIL 0 dir-not-empty 0 touch-failed 0 load-failed 40
+delay_us=12000 runs=40 FAIL 0 dir-not-empty 0 touch-failed 0 load-failed 40
+delay_us=16000 runs=40 FAIL 0 dir-not-empty 0 touch-failed 0 load-failed 40
+delay_us=20000 runs=40 FAIL 0 dir-not-empty 0 touch-failed 0 load-failed 40
+# the failures, as go test prints them (delay 4000):
+worker: rule load failed: invalid WAF config from audit log: open <tmp>/TestDiagT3dLateWorkerStart2314209774/001/audit.log: no such file or directory
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat <tmp>/TestDiagT3dLateWorkerStart531764887/001: directory not empty
+--- FAIL: TestDiagT3dLateWorkerStart (0.16s)
+--
+worker: rule load failed: invalid WAF config from audit log: open <tmp>/TestDiagT3dLateWorkerStart3543899491/001/audit.log: no such file or directory
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat <tmp>/TestDiagT3dLateWorkerStart3192877496/001: directory not empty
+--- FAIL: TestDiagT3dLateWorkerStart (0.16s)
+--
+worker: rule load failed: invalid WAF config from audit log: open <tmp>/TestDiagT3dLateWorkerStart1001896064/001/audit.log: no such file or directory
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat <tmp>/TestDiagT3dLateWorkerStart4117319861/001: directory not empty
+--- FAIL: TestDiagT3dLateWorkerStart (0.15s)
+# a late worker's lines (delay 4000):
+worker: rule load failed: invalid WAF config from audit log: open <tmp>/TestDiagT3dLateWorkerStart2426188357/001/audit.log: no such file or directory
+worker: audit touch failed: open <tmp>/TestDiagT3dLateWorkerStart272803023/001/audit.log: no such file or directory

@@ -1,0 +1,14 @@
+# step-28 T1: E67 before the fix, engine 4a03c08fc13ca3c9337cfd008750910d6cf8b0a7 plus the test file and the hook; 2026-11-28T18:07:20Z; go version go1.27.4 darwin/arm64
+# cd engine && go test -run 'TestE67' -count=1 -v .
+=== RUN   TestE67PoolCloseLeavesNoWorker
+    step28_test.go:59: E67: workers.spawning on /__kortex/stats while the spawn is held: want 1, got 0 (present: false)
+    step28_test.go:82: E67: 1 worker process(es) alive after the pool was closed: [32294]
+    step28_test.go:91: E67: after the close want workers.spawning 0 and workers.pool 0, got map[busy:0 pool:3 recycled:1 spares:1]
+--- FAIL: TestE67PoolCloseLeavesNoWorker (3.44s)
+FAIL
+FAIL	kortexshield/engine	3.762s
+FAIL
+# again, to show the failure is not luck (rule 48): go test -run 'TestE67' -count=5 -v . | grep -c
+   2 --- FAIL: TestE67PoolCloseLeavesNoWorker (3.37s)
+   2 --- FAIL: TestE67PoolCloseLeavesNoWorker (3.40s)
+   1 --- FAIL: TestE67PoolCloseLeavesNoWorker (3.43s)
