@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"io"
+	"net/http"
 	"net/url"
 	"os"
 	"os/exec"
@@ -269,5 +271,226 @@ func TestE69ShadowVerdictEvent(t *testing.T) {
 				t.Errorf("E69: blocking mode must write no would_block event, got %d", len(evs))
 			}
 		})
+	}
+}
+
+// ---- step-28 T3: behaviour when the inspecting code dies (A7) --------------------
+
+func s28Post(id, body string, hdr ...string) string {
+	extra := ""
+	for _, h := range hdr {
+		extra += h + "\r\n"
+	}
+	return fmt.Sprintf("POST /form HTTP/1.1\r\nHost: localhost\r\nX-Kortex-Sample-Id: %s\r\nContent-Type: application/x-www-form-urlencoded\r\n%sContent-Length: %d\r\nConnection: close\r\n\r\n%s", id, extra, len(body), body)
+}
+
+func s28EventsFor(t *testing.T, eventsFile, decision, id string) []map[string]any {
+	t.Helper()
+	var out []map[string]any
+	for _, ev := range s28EventsOf(t, eventsFile, decision) {
+		if ev["sample_id"] == id {
+			out = append(out, ev)
+		}
+	}
+	return out
+}
+
+const s28Fault = "X-Kortex-Test-Fault: die"
+
+// E70: a worker that dies while it holds a job, fail mode closed (the
+// default). The request is answered 503 kortex-decision=engine-failure as
+// soon as the worker is gone, not when the time budget (5 s here) is over;
+// one engine-failure event; the client is not penalised and no worker-killed
+// event is written (the worker was not killed for a slow request); the death
+// is counted; the pool is whole again; a following benign request is served
+// and a following attack is blocked.
+func TestE70WorkerDeathFailClosed(t *testing.T) {
+	srv, events := newEnv(t, workerEnv(map[string]string{
+		"KORTEX_TEST_FAULT":            "on",
+		"KORTEX_ENGINE_TIME_BUDGET_MS": "5000",
+	}))
+	addr := strings.TrimPrefix(srv.URL, "http://")
+	full := stats(t, srv.URL)["workers"].(map[string]any)["pool"].(float64)
+	backendHit = false
+	start := time.Now()
+	status, body := rawExchange(t, addr, s28Post("e70-die", "a=1", s28Fault))
+	took := time.Since(start)
+	if status != 503 || strings.TrimSpace(body) != "503 kortex-decision=engine-failure" || backendHit {
+		t.Errorf("E70: want 503 kortex-decision=engine-failure and no backend hit, got %d %q, backend hit %v", status, strings.TrimSpace(body), backendHit)
+	}
+	if took > 1500*time.Millisecond {
+		t.Errorf("E70: the answer took %v; a dead worker must be noticed at once, not at the 5 s budget", took)
+	}
+	if evs := s28EventsFor(t, events, "engine-failure", "e70-die"); len(evs) != 1 || evs[0]["status"] != float64(503) || !strings.Contains(fmt.Sprint(evs[0]["reason"]), "worker died") {
+		t.Errorf("E70: want exactly 1 engine-failure event (status 503, reason with \"worker died\"), got %v", evs)
+	}
+	if evs := s28EventsOf(t, events, "worker-killed"); len(evs) != 0 {
+		t.Errorf("E70: want no worker-killed event, got %d", len(evs))
+	}
+	s := stats(t, srv.URL)
+	if s["penalised_clients"].(float64) != 0 {
+		t.Errorf("E70: the client must not be penalised, penalised_clients = %v", s["penalised_clients"])
+	}
+	if d, ok := s["workers"].(map[string]any)["deaths"].(float64); !ok || d != 1 {
+		t.Errorf("E70: want workers.deaths 1 on /__kortex/stats, got %v (present: %v)", d, ok)
+	}
+	waitFor(t, func() bool {
+		w := stats(t, srv.URL)["workers"].(map[string]any)
+		sp, _ := w["spawning"].(float64)
+		return w["pool"].(float64) == full && sp == 0 && w["busy"].(float64) == 0
+	}, 20*time.Second, "the pool to be whole again")
+	if status, body := rawExchange(t, addr, s28Post("e70-benign", "a=1&b=hello")); status != 200 || !strings.Contains(body, "stub-ok") {
+		t.Errorf("E70: a following benign request must be served, got %d %q", status, strings.TrimSpace(body))
+	}
+	if status, body := rawExchange(t, addr, s28Post("e70-attack", "q="+url.QueryEscape(s25XSS))); status != 403 || !strings.Contains(body, "kortex-decision=block") {
+		t.Errorf("E70: a following attack must be blocked, got %d %q", status, strings.TrimSpace(body))
+	}
+}
+
+// E71: the same death with KORTEX_FAIL_MODE=open: the request is forwarded
+// uninspected with one fail_open event and no pass event (no rule judged
+// it); a following attack is blocked again.
+func TestE71WorkerDeathFailOpen(t *testing.T) {
+	srv, events := newEnv(t, workerEnv(map[string]string{
+		"KORTEX_TEST_FAULT":            "on",
+		"KORTEX_FAIL_MODE":             "open",
+		"KORTEX_ENGINE_TIME_BUDGET_MS": "5000",
+	}))
+	addr := strings.TrimPrefix(srv.URL, "http://")
+	backendHit = false
+	start := time.Now()
+	status, body := rawExchange(t, addr, s28Post("e71-die", "q="+url.QueryEscape(s25XSS), s28Fault))
+	took := time.Since(start)
+	if status != 200 || !strings.Contains(body, "stub-ok") || !backendHit {
+		t.Errorf("E71: fail mode open must forward the request, got %d %q, backend hit %v", status, strings.TrimSpace(body), backendHit)
+	}
+	if took > 1500*time.Millisecond {
+		t.Errorf("E71: the answer took %v", took)
+	}
+	if evs := s28EventsFor(t, events, "fail_open", "e71-die"); len(evs) != 1 || !strings.Contains(fmt.Sprint(evs[0]["reason"]), "worker died") {
+		t.Errorf("E71: want exactly 1 fail_open event (reason with \"worker died\"), got %v", evs)
+	}
+	if evs := s28EventsFor(t, events, "pass", "e71-die"); len(evs) != 0 {
+		t.Errorf("E71: an uninspected request must not get a pass event, got %d", len(evs))
+	}
+	resp, err := http.Get(srv.URL + "/__kortex/config")
+	if err != nil {
+		t.Fatalf("config: %v", err)
+	}
+	cfgBody, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if !strings.Contains(string(cfgBody), `"fail_mode":"open"`) || !strings.Contains(string(cfgBody), `"test_fault":true`) {
+		t.Errorf("E71: /__kortex/config must show fail_mode open and test_fault true, got %s", cfgBody)
+	}
+	waitFor(t, func() bool {
+		w := stats(t, srv.URL)["workers"].(map[string]any)
+		sp, _ := w["spawning"].(float64)
+		return sp == 0 && w["busy"].(float64) == 0
+	}, 20*time.Second, "the replacement worker")
+	if status, body := rawExchange(t, addr, s28Post("e71-attack", "q="+url.QueryEscape(s25XSS))); status != 403 || !strings.Contains(body, "kortex-decision=block") {
+		t.Errorf("E71: a following attack must be blocked, got %d %q", status, strings.TrimSpace(body))
+	}
+}
+
+// E72: a panic in in-process inspection does not end the engine. Fail mode
+// closed: 503 kortex-decision=engine-failure and one engine-failure event;
+// open: forwarded with one fail_open event. The process answers the next
+// requests either way. Without KORTEX_TEST_FAULT the header does nothing.
+func TestE72InProcessPanic(t *testing.T) {
+	get := func(id string, hdr ...string) string {
+		extra := ""
+		for _, h := range hdr {
+			extra += h + "\r\n"
+		}
+		return "GET /x?a=1 HTTP/1.1\r\nHost: localhost\r\nX-Kortex-Sample-Id: " + id + "\r\n" + extra + "Connection: close\r\n\r\n"
+	}
+	attack := "GET /s?q=" + url.QueryEscape(s25XSS) + " HTTP/1.1\r\nHost: localhost\r\nX-Kortex-Sample-Id: e72-attack\r\nConnection: close\r\n\r\n"
+	t.Run("closed", func(t *testing.T) {
+		srv, events := newEnv(t, map[string]string{"KORTEX_TEST_FAULT": "on"})
+		addr := strings.TrimPrefix(srv.URL, "http://")
+		backendHit = false
+		status, body := rawExchange(t, addr, get("e72-die", s28Fault))
+		if status != 503 || strings.TrimSpace(body) != "503 kortex-decision=engine-failure" || backendHit {
+			t.Errorf("E72: want 503 kortex-decision=engine-failure and no backend hit, got %d %q, backend hit %v", status, strings.TrimSpace(body), backendHit)
+		}
+		if evs := s28EventsFor(t, events, "engine-failure", "e72-die"); len(evs) != 1 || !strings.Contains(fmt.Sprint(evs[0]["reason"]), "panic") {
+			t.Errorf("E72: want exactly 1 engine-failure event (reason with \"panic\"), got %v", evs)
+		}
+		if status, body := rawExchange(t, addr, get("e72-next")); status != 200 || !strings.Contains(body, "stub-ok") {
+			t.Errorf("E72: the engine must answer the next request, got %d %q", status, strings.TrimSpace(body))
+		}
+		if status, _ := rawExchange(t, addr, attack); status != 403 {
+			t.Errorf("E72: a following attack must be blocked, got %d", status)
+		}
+		if s := stats(t, srv.URL); s["inflight_small"].(float64) != 0 || s["inflight_large"].(float64) != 0 || s["abandoned_running"].(float64) != 0 {
+			t.Errorf("E72: in-flight counters must be back at 0, got %v", s)
+		}
+	})
+	t.Run("open", func(t *testing.T) {
+		srv, events := newEnv(t, map[string]string{"KORTEX_TEST_FAULT": "on", "KORTEX_FAIL_MODE": "open"})
+		addr := strings.TrimPrefix(srv.URL, "http://")
+		backendHit = false
+		status, body := rawExchange(t, addr, get("e72-die", s28Fault))
+		if status != 200 || !strings.Contains(body, "stub-ok") || !backendHit {
+			t.Errorf("E72: fail mode open must forward, got %d %q, backend hit %v", status, strings.TrimSpace(body), backendHit)
+		}
+		if evs := s28EventsFor(t, events, "fail_open", "e72-die"); len(evs) != 1 || !strings.Contains(fmt.Sprint(evs[0]["reason"]), "panic") {
+			t.Errorf("E72: want exactly 1 fail_open event (reason with \"panic\"), got %v", evs)
+		}
+		if evs := s28EventsFor(t, events, "pass", "e72-die"); len(evs) != 0 {
+			t.Errorf("E72: an uninspected request must not get a pass event, got %d", len(evs))
+		}
+		if status, _ := rawExchange(t, addr, attack); status != 403 {
+			t.Errorf("E72: a following attack must be blocked, got %d", status)
+		}
+	})
+	t.Run("guard: without KORTEX_TEST_FAULT the header does nothing", func(t *testing.T) {
+		srv, events := newEnv(t, nil)
+		addr := strings.TrimPrefix(srv.URL, "http://")
+		if status, body := rawExchange(t, addr, get("e72-guard", s28Fault)); status != 200 || !strings.Contains(body, "stub-ok") {
+			t.Errorf("E72 guard: want 200 from the stub, got %d %q", status, strings.TrimSpace(body))
+		}
+		if n := len(s28EventsOf(t, events, "engine-failure")) + len(s28EventsOf(t, events, "fail_open")); n != 0 {
+			t.Errorf("E72 guard: want no failure event, got %d", n)
+		}
+	})
+}
+
+// DIAGNOSTIC (rule 34), run only with KORTEX_DIAG_A7=1: what a client sees
+// when the worker processes are killed from outside (SIGKILL, no test hook)
+// and a body-bearing request arrives. Prints, per request: status, body,
+// time, the events of the request and the penalty count. Run before and
+// after the step-28 change; asserts nothing.
+func TestDiagWorkersKilledFromOutside(t *testing.T) {
+	if os.Getenv("KORTEX_DIAG_A7") != "1" {
+		t.Skip("DIAGNOSTIC: set KORTEX_DIAG_A7=1")
+	}
+	before := childPIDs(t)
+	srv, events := newEnv(t, workerEnv(nil))
+	addr := strings.TrimPrefix(srv.URL, "http://")
+	killed := 0
+	for pid := range childPIDs(t) {
+		if !before[pid] {
+			if p, err := os.FindProcess(pid); err == nil && p.Kill() == nil {
+				killed++
+			}
+		}
+	}
+	t.Logf("fail mode %q, time budget 2000 ms; worker processes killed with SIGKILL: %d", os.Getenv("KORTEX_FAIL_MODE"), killed)
+	time.Sleep(200 * time.Millisecond)
+	for i := 1; i <= 6; i++ {
+		id := fmt.Sprintf("diag-a7-%d", i)
+		start := time.Now()
+		status, body := rawExchange(t, addr, s28Post(id, "a=1&b=hello"))
+		took := time.Since(start)
+		var evs []string
+		for _, ev := range readEvents(t, events) {
+			if ev["sample_id"] == id {
+				evs = append(evs, fmt.Sprintf("%v(%v)", ev["decision"], ev["reason"]))
+			}
+		}
+		s := stats(t, srv.URL)
+		t.Logf("request %d: status %d %q after %d ms; events %v; penalised_clients %v; workers %v",
+			i, status, strings.TrimSpace(body), took.Milliseconds(), evs, s["penalised_clients"], s["workers"])
 	}
 }

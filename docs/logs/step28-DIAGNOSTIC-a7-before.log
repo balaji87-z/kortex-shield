@@ -1,0 +1,13 @@
+# step-28 T3 DIAGNOSTIC: all worker processes killed with SIGKILL, then six body-bearing benign requests from one client; BEFORE the change (engine 46794b5a112590fb6a72236e5ef0d0bd5c2d629d plus the tests); 2026-11-28T18:24:59Z
+# cd engine && KORTEX_DIAG_A7=1 go test -run 'TestDiagWorkersKilledFromOutside' -count=1 -v .
+=== RUN   TestDiagWorkersKilledFromOutside
+    step28_test.go:479: fail mode "", time budget 2000 ms; worker processes killed with SIGKILL: 3
+    step28_test.go:493: request 1: status 503 "1c\r\n503 kortex-decision=timeout\n\r\n0" after 2004 ms; events [worker-killed(budget expired; worker SIGKILLed) timeout(time budget expired in body processing (worker killed))]; penalised_clients 1; workers map[busy:0 pool:2 recycled:0 spares:2 spawning:1]
+    step28_test.go:493: request 2: status 503 "1d\r\n503 kortex-decision=overload\n\r\n0" after 0 ms; events [overload(client penalty after kill)]; penalised_clients 1; workers map[busy:0 pool:2 recycled:0 spares:2 spawning:1]
+    step28_test.go:493: request 3: status 503 "1d\r\n503 kortex-decision=overload\n\r\n0" after 0 ms; events [overload(client penalty after kill)]; penalised_clients 1; workers map[busy:0 pool:2 recycled:0 spares:2 spawning:1]
+    step28_test.go:493: request 4: status 503 "1d\r\n503 kortex-decision=overload\n\r\n0" after 0 ms; events [overload(client penalty after kill)]; penalised_clients 1; workers map[busy:0 pool:2 recycled:0 spares:2 spawning:1]
+    step28_test.go:493: request 5: status 503 "1d\r\n503 kortex-decision=overload\n\r\n0" after 0 ms; events [overload(client penalty after kill)]; penalised_clients 1; workers map[busy:0 pool:2 recycled:0 spares:2 spawning:1]
+    step28_test.go:493: request 6: status 503 "1d\r\n503 kortex-decision=overload\n\r\n0" after 0 ms; events [overload(client penalty after kill)]; penalised_clients 1; workers map[busy:0 pool:2 recycled:0 spares:2 spawning:1]
+--- PASS: TestDiagWorkersKilledFromOutside (2.50s)
+PASS
+ok  	kortexshield/engine	2.812s

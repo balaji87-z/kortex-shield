@@ -1,0 +1,26 @@
+# step-28 T3: E70 to E72 before the changes, engine 46794b5a112590fb6a72236e5ef0d0bd5c2d629d plus the tests; 2026-11-28T18:24:44Z; go version go1.27.4 darwin/arm64
+# cd engine && go test -run 'TestE70|TestE71|TestE72' -count=1 -v .
+=== RUN   TestE70WorkerDeathFailClosed
+    step28_test.go:319: E70: want 503 kortex-decision=engine-failure and no backend hit, got 200 "stub-ok", backend hit true
+    step28_test.go:325: E70: want exactly 1 engine-failure event (status 503, reason with "worker died"), got []
+    step28_test.go:335: E70: want workers.deaths 1 on /__kortex/stats, got 0 (present: false)
+--- FAIL: TestE70WorkerDeathFailClosed (0.21s)
+=== RUN   TestE71WorkerDeathFailOpen
+    step28_test.go:365: E71: fail mode open must forward the request, got 403 "403 kortex-decision=block rules=900000,900001,900110,900990,900200,900220,901111,901115,901130,901140,901141,901142,901143,901168,901163,901164,901165,901171,901510,901167,901169,901170,901180,901200,901400,911013,913013,920013,921013,930013,931013,932013,933013,934013,941010,941013,942013,943013,944013,949052,949152,949013,980013,901181,911014,913014,920014,921014,930014,931014,932014,933014,934014,941100,941110,941160,941390,941014,942014,943014,944014,949059,949159,949060,949160,949110", backend hit false
+    step28_test.go:371: E71: want exactly 1 fail_open event (reason with "worker died"), got []
+--- FAIL: TestE71WorkerDeathFailOpen (0.17s)
+=== RUN   TestE72InProcessPanic
+=== RUN   TestE72InProcessPanic/closed
+    step28_test.go:414: E72: want 503 kortex-decision=engine-failure and no backend hit, got 200 "stub-ok", backend hit true
+    step28_test.go:417: E72: want exactly 1 engine-failure event (reason with "panic"), got []
+=== RUN   TestE72InProcessPanic/open
+    step28_test.go:438: E72: want exactly 1 fail_open event (reason with "panic"), got []
+    step28_test.go:441: E72: an uninspected request must not get a pass event, got 1
+=== RUN   TestE72InProcessPanic/guard:_without_KORTEX_TEST_FAULT_the_header_does_nothing
+--- FAIL: TestE72InProcessPanic (0.05s)
+    --- FAIL: TestE72InProcessPanic/closed (0.02s)
+    --- FAIL: TestE72InProcessPanic/open (0.01s)
+    --- PASS: TestE72InProcessPanic/guard:_without_KORTEX_TEST_FAULT_the_header_does_nothing (0.02s)
+FAIL
+FAIL	kortexshield/engine	0.882s
+FAIL
