@@ -696,3 +696,63 @@ docs/baseline-v1.8.md.
 - NOT MEASURED in step 27: application frameworks, multipart and XML on
   Node, the WAFFLED corpus, HTTP/2, the XML switch on any dataset, the
   default cap of 256 waiting heads under load, timing.
+
+## Step-28 evidence (2026-11-28, baseline v2.3)
+
+- Worker pool shutdown, test first (E67; failing in 59fecd4, passing in
+  93f8eb1): the pool was never closed and its replacement workers were
+  started by goroutines nobody waited for; now the pool has a closed
+  state, background spawns are counted (`workers.spawning`) and `close`
+  waits for them. Cause of the T3d cleanup flake of step 25, DIAGNOSTIC
+  sweep: with the replacement worker released 3.5 to 4.5 ms before the
+  test ends, 12 of 450 runs fail with "directory not empty" before the
+  fix and 0 of 450 after (0 of 1,050 over all delays); PROVEN for the
+  mechanism, HYPOTHESIS for the step-25 occurrence. T3d 300 of 300.
+  Evidence: docs/logs/step28-e67-failing.log, step28-e67-passing.log,
+  step28-DIAGNOSTIC-t3d-before.log, step28-DIAGNOSTIC-t3d-after.log.
+- A5, test first (E68, E69; failing in 4112455, passing in 46794b5; E73
+  failing in 7928e84, passing in 94b4df5): one `mode` event per start
+  naming the previous mode; in `DetectionOnly` one `would_block` event per
+  request a rule would have refused, with the status and rule ids of the
+  block. Three starts on one events file: three mode events, 18 / 0 / 18
+  of 40 blocked. Five datasets, in-process and worker, PL1 and PL2,
+  blocking against shadow on the same binary: 20 of 20 pairs hold, 6,430
+  refusals and 6,430 `would_block` events on the same sample ids, 0
+  status, rule-id-set or forwarding differences. The first run had the
+  rule list two ids longer on 6,430 of 6,430 verdicts (BUG, E73).
+  Evidence: docs/logs/step28-mode-flip.txt, step28-shadow-run1.txt,
+  step28-shadow.txt.
+- A7, test first (E70 to E72; failing in 88c3e0e, passing in 61e65ad):
+  `KORTEX_FAIL_MODE=closed|open`. 40 body requests, the 4 workers killed
+  with SIGKILL after the tenth: closed, 4 answers
+  `503 kortex-decision=engine-failure` and 26 as before the kill; open, 4
+  requests forwarded uninspected (2 of them attacks) with `fail_open`
+  events and 26 as before; `workers.deaths` 4, pool back at 4, no client
+  penalty. Before the change (DIAGNOSTIC): 2,004 ms wait,
+  `503 kortex-decision=timeout`, client penalised. Whole engine process
+  killed: connection refused; not handled. Evidence:
+  docs/logs/step28-failmode.txt, step28-DIAGNOSTIC-a7-before.log,
+  step28-DIAGNOSTIC-a7-after.log, step28-failmode-outcome.txt.
+- A6, first baseline (no target): added latency against a Go backend
+  that answers at once, client and engine on one shared host, 5 rounds,
+  pooled. In-process, blocking, PL1, benign-browse-v1: p50 +0.9 / +0.6 /
+  +0.7 ms and p99 +2.3 / +2.0 / +2.6 ms at 1 / 4 / 8 requests at a time;
+  worker mode the same within 0.2 ms except p99 +5.8 ms on attacks-v0 at
+  8 at a time; PL2 p50 +0.9 to +1.3 ms, p99 +2.9 to +5.4 ms. The Python
+  client is the bottleneck at 8 at a time (control p50 1.0 ms against
+  0.2 ms). Worker mode at 8 at a time: 246 of 9,140 requests refused 503
+  overload by the per-client limit. Evidence:
+  docs/logs/step28-latency.txt, step28-latency-attempt1.txt (stopped
+  first attempt, no number).
+- After the engine changes, per sample against the step-27 runs: 0
+  status, worst-case-set and rule-id-set differences on the five own
+  datasets, benign-wcp-v0 and v1, attacks-v1 and the CRS suite; 0 answers
+  changed in the 158 cases of the parsing differential. Evidence:
+  docs/logs/step28-own-vs-step27.txt, step28-parity.txt,
+  step28-attacks-v1-vs-step27.txt, step28-ftw-vs-step27.txt,
+  step28-parsing-diff-vs-step27.txt.
+- NOT MEASURED in step 28: a mode switch without a restart, shadow mode
+  on wcp and attacks-v1, a kill under concurrent load, a supervisor for
+  the engine process, more than one site per process, latency under a
+  load generator that is not the bottleneck, on a quiet host or over a
+  network.

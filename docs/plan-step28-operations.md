@@ -186,3 +186,24 @@ A switch of the mode without a restart; more than one site per engine
 process; fail-open for time-budget and capacity refusals; a supervisor in
 front of the engine; latency targets; latency on another host or over a
 network; response inspection.
+
+## Addendum (2026-11-28, written after the runs; what differed from the plan above)
+
+- T1: the experiment was a sweep of the release time, not 50 runs at one
+  moment. Releasing the held worker at cleanup time gave 0 failures in 550
+  runs before the fix; the failure was seen only with the worker released
+  3.5 to 4.5 ms before the test ends.
+- T2: the blocking runs the shadow runs are compared with were made on the
+  same engine binary, in the same script, not taken from step 27. Step 27's
+  runs are compared with separate blocking runs of the step-28 engine in T5. E73 was added
+  after the first shadow run.
+- T4: the backend is `tools/latency-backend` (Go net/http, answers at
+  once), not the Python stub the plan names. Reason for the choice: a
+  compiled server whose own time per request is small, so that the
+  control is mostly client and connection cost. The Python stub
+  (`ThreadingHTTPServer`) was not measured as a latency backend. The first attempt used
+  `tools/parsing-diff-gobackend`, which waits 150 ms on every connection;
+  it was stopped in round 1 and gives no number
+  (docs/logs/step28-latency-attempt1.txt). A third load level, 4 at a
+  time, was added (the engine's per-client limit is 4), and PL2 was
+  measured in every round instead of once.
