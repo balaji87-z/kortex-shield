@@ -1,0 +1,25 @@
+# step-28 T3 DIAGNOSTIC: all worker processes killed with SIGKILL, then six body-bearing benign requests from one client; AFTER the change (working tree on 88c3e0ed1d73e70bfc37a5e6e0bf436624494f6a); 2026-11-28T18:26:18Z
+# cd engine && KORTEX_FAIL_MODE=closed KORTEX_DIAG_A7=1 go test -run 'TestDiagWorkersKilledFromOutside' -count=1 -v .
+=== RUN   TestDiagWorkersKilledFromOutside
+    step28_test.go:479: fail mode "closed", time budget 2000 ms; worker processes killed with SIGKILL: 3
+    step28_test.go:493: request 1: status 503 "503 kortex-decision=engine-failure" after 6 ms; events [engine-failure(worker died while holding the job)]; penalised_clients 0; workers map[busy:0 deaths:1 pool:2 recycled:0 spares:2 spawning:1]
+    step28_test.go:493: request 2: status 503 "503 kortex-decision=engine-failure" after 1 ms; events [engine-failure(worker died while holding the job)]; penalised_clients 0; workers map[busy:0 deaths:2 pool:1 recycled:0 spares:1 spawning:2]
+    step28_test.go:493: request 3: status 503 "503 kortex-decision=engine-failure" after 2 ms; events [engine-failure(worker died while holding the job)]; penalised_clients 0; workers map[busy:0 deaths:3 pool:0 recycled:0 spares:0 spawning:3]
+    step28_test.go:493: request 4: status 200 "stub-ok" after 58 ms; events [pass(forwarding)]; penalised_clients 0; workers map[busy:0 deaths:3 pool:3 recycled:0 spares:3 spawning:0]
+    step28_test.go:493: request 5: status 200 "stub-ok" after 0 ms; events [pass(forwarding)]; penalised_clients 0; workers map[busy:0 deaths:3 pool:3 recycled:0 spares:3 spawning:0]
+    step28_test.go:493: request 6: status 200 "stub-ok" after 0 ms; events [pass(forwarding)]; penalised_clients 0; workers map[busy:0 deaths:3 pool:3 recycled:0 spares:3 spawning:0]
+--- PASS: TestDiagWorkersKilledFromOutside (0.47s)
+PASS
+ok  	kortexshield/engine	0.715s
+# cd engine && KORTEX_FAIL_MODE=open KORTEX_DIAG_A7=1 go test -run 'TestDiagWorkersKilledFromOutside' -count=1 -v .
+=== RUN   TestDiagWorkersKilledFromOutside
+    step28_test.go:479: fail mode "open", time budget 2000 ms; worker processes killed with SIGKILL: 3
+    step28_test.go:493: request 1: status 200 "stub-ok" after 3 ms; events [fail_open(worker died while holding the job; forwarded uninspected)]; penalised_clients 0; workers map[busy:0 deaths:1 pool:2 recycled:0 spares:2 spawning:1]
+    step28_test.go:493: request 2: status 200 "stub-ok" after 2 ms; events [fail_open(worker died while holding the job; forwarded uninspected)]; penalised_clients 0; workers map[busy:0 deaths:2 pool:1 recycled:0 spares:1 spawning:2]
+    step28_test.go:493: request 3: status 200 "stub-ok" after 5 ms; events [fail_open(worker died while holding the job; forwarded uninspected)]; penalised_clients 0; workers map[busy:0 deaths:3 pool:0 recycled:0 spares:0 spawning:3]
+    step28_test.go:493: request 4: status 200 "stub-ok" after 60 ms; events [pass(forwarding)]; penalised_clients 0; workers map[busy:0 deaths:3 pool:3 recycled:0 spares:3 spawning:0]
+    step28_test.go:493: request 5: status 200 "stub-ok" after 1 ms; events [pass(forwarding)]; penalised_clients 0; workers map[busy:0 deaths:3 pool:3 recycled:0 spares:3 spawning:0]
+    step28_test.go:493: request 6: status 200 "stub-ok" after 0 ms; events [pass(forwarding)]; penalised_clients 0; workers map[busy:0 deaths:3 pool:3 recycled:0 spares:3 spawning:0]
+--- PASS: TestDiagWorkersKilledFromOutside (0.48s)
+PASS
+ok  	kortexshield/engine	0.700s

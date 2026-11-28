@@ -24,6 +24,7 @@ type pool struct {
 	spares   int // configured spare count
 	kills    int
 	recycled int
+	deaths   int  // workers that died on their own or were killed from outside
 	spawning int  // background replacement spawns in flight (rule 50)
 	closed   bool // set by close: no worker may join the pool any more
 	spawnWG  sync.WaitGroup
@@ -86,6 +87,24 @@ func (p *pool) kill(wk *workerHandle) {
 	p.kills++
 	p.mu.Unlock()
 	p.replace(wk)
+}
+
+// died removes a worker that was found dead (its result pipe closed), counts
+// the death and spawns a replacement in the background.
+func (p *pool) died(wk *workerHandle) {
+	p.mu.Lock()
+	p.busy--
+	p.total--
+	p.deaths++
+	p.mu.Unlock()
+	p.replace(wk)
+}
+
+// deathCount is the number of workers found dead since the start.
+func (p *pool) deathCount() int {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.deaths
 }
 
 // retire closes a worker that reached its recycle-after-N job count and

@@ -1,0 +1,18 @@
+# step-28 T3: E70 to E72 after the changes (working tree on 88c3e0ed1d73e70bfc37a5e6e0bf436624494f6a); 2026-11-28T18:26:12Z; go version go1.27.4 darwin/arm64
+# cd engine && go test -run 'TestE70|TestE71|TestE72' -count=1 -v .
+=== RUN   TestE70WorkerDeathFailClosed
+--- PASS: TestE70WorkerDeathFailClosed (0.24s)
+=== RUN   TestE71WorkerDeathFailOpen
+--- PASS: TestE71WorkerDeathFailOpen (0.21s)
+=== RUN   TestE72InProcessPanic
+=== RUN   TestE72InProcessPanic/closed
+=== RUN   TestE72InProcessPanic/open
+=== RUN   TestE72InProcessPanic/guard:_without_KORTEX_TEST_FAULT_the_header_does_nothing
+--- PASS: TestE72InProcessPanic (0.04s)
+    --- PASS: TestE72InProcessPanic/closed (0.01s)
+    --- PASS: TestE72InProcessPanic/open (0.01s)
+    --- PASS: TestE72InProcessPanic/guard:_without_KORTEX_TEST_FAULT_the_header_does_nothing (0.01s)
+PASS
+ok  	kortexshield/engine	0.813s
+# ten repeats: go test -run 'TestE70|TestE71|TestE72' -count=10 -v . (top-level result lines counted)
+  30 --- PASS:

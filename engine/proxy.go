@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"bufio"
 	"bytes"
 	"fmt"
@@ -378,11 +379,27 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if p.cfg.TestHoldBodyMS > 0 && r.Header.Get("X-Kortex-Test-Hold") == "1" {
 		holdMS = p.cfg.TestHoldBodyMS
 	}
+	// TEST hook (rule 48): KORTEX_TEST_FAULT=on arms X-Kortex-Test-Fault: die
+	fault := p.cfg.TestFault && r.Header.Get("X-Kortex-Test-Fault") == "die"
 	go func() {
 		if holdMS > 0 {
 			time.Sleep(time.Duration(holdMS) * time.Millisecond)
 		}
-		it2, err2 := tx.ProcessRequestBody()
+		var it2 *types.Interruption
+		var err2 error
+		func() {
+			// a panic here would end the whole process: this goroutine is
+			// not the handler's, so net/http does not recover it (E72)
+			defer func() {
+				if rec := recover(); rec != nil {
+					it2, err2 = nil, fmt.Errorf("%w: %v", errInspectionPanic, rec)
+				}
+			}()
+			if fault {
+				panic("test fault")
+			}
+			it2, err2 = tx.ProcessRequestBody()
+		}()
 		if bodyBearing {
 			inflight.Add(-1)
 		}
@@ -413,6 +430,10 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		p.abandonedRunning.Add(1)
 		p.timeout(w, r, sampleID, start, "time budget expired in body processing")
 		// the abandoned goroutine owns tx now; the handler must not touch it
+		return
+	}
+	if errors.Is(err, errInspectionPanic) {
+		p.engineFailure(w, r, body, sampleID, start, err.Error())
 		return
 	}
 	if err != nil {
@@ -587,6 +608,35 @@ func (p *Proxy) forward(w http.ResponseWriter, r *http.Request, body []byte, sam
 	// step-19 T1 (E27): pass events record that the engine evaluated and
 	// chose to forward (a silent error cannot look like a pass)
 	p.events.log(sampleID, "pass", 0, start, "forwarding")
+	p.send(w, r, body)
+}
+
+// errInspectionPanic marks a panic recovered in in-process inspection.
+var errInspectionPanic = errors.New("panic in inspection")
+
+// engineFailure answers a request whose inspection could not be done
+// because the inspecting code died: a worker process that exited or was
+// killed, or a panic in in-process inspection (A7; E70 to E72). Fail mode
+// closed: 503 kortex-decision=engine-failure. Fail mode open: the request is
+// forwarded uninspected, with a fail_open event and no pass event, because
+// no rule judged it.
+func (p *Proxy) engineFailure(w http.ResponseWriter, r *http.Request, body []byte, sampleID string, start time.Time, reason string) {
+	if p.cfg.FailMode == "open" {
+		p.events.log(sampleID, "fail_open", 0, start, reason+"; forwarded uninspected")
+		p.send(w, r, body)
+		return
+	}
+	p.events.log(sampleID, "engine-failure", http.StatusServiceUnavailable, start, reason)
+	p.drainRequestBody(r)
+	const answer = "503 kortex-decision=engine-failure\n"
+	w.Header().Set("Connection", "close")
+	w.Header().Set("Content-Length", strconv.Itoa(len(answer)))
+	w.WriteHeader(http.StatusServiceUnavailable)
+	fmt.Fprint(w, answer)
+}
+
+// send forwards the request to the backend and copies the answer back.
+func (p *Proxy) send(w http.ResponseWriter, r *http.Request, body []byte) {
 	out, err := http.NewRequest(r.Method, p.cfg.BackendURL+r.URL.RequestURI(), bytes.NewReader(body))
 	if err != nil {
 		http.Error(w, "bad upstream request", http.StatusBadGateway)

@@ -28,6 +28,9 @@ type workerJob struct {
 	requestView
 	BodyB64 string `json:"body_b64,omitempty"`
 	HoldMS  int64  `json:"hold_ms,omitempty"`
+	// Fault "die" (TEST ONLY, KORTEX_TEST_FAULT=on): the worker exits while
+	// it holds this job (rule 48)
+	Fault string `json:"fault,omitempty"`
 }
 
 // workerResult is the worker's answer, one JSON line on stdout.
@@ -81,6 +84,9 @@ func workerMain() {
 		if jerr := json.Unmarshal([]byte(line), &job); jerr != nil {
 			fmt.Fprintf(os.Stderr, "worker: bad job: %v\n", jerr)
 			return
+		}
+		if job.Fault == "die" && cfg.TestFault {
+			os.Exit(3)
 		}
 		res := runJob(waf, &job)
 		if werr := enc.Encode(res); werr != nil {
@@ -176,6 +182,9 @@ func (p *pool) inspect(pw *Proxy, sampleID string, r *http.Request, start time.T
 	if pw.cfg.TestHoldBodyMS > 0 && r.Header.Get("X-Kortex-Test-Hold") == "1" {
 		job.HoldMS = pw.cfg.TestHoldBodyMS
 	}
+	if pw.cfg.TestFault && r.Header.Get("X-Kortex-Test-Fault") == "die" {
+		job.Fault = "die"
+	}
 	if len(body) > 0 {
 		job.BodyB64 = base64.StdEncoding.EncodeToString(body)
 	}
@@ -186,19 +195,30 @@ func (p *pool) inspect(pw *Proxy, sampleID string, r *http.Request, start time.T
 	jb = append(jb, '\n')
 	deadline := time.After(remaining)
 	done := make(chan workerResult, 1)
+	died := make(chan struct{}, 1)
 	go func() {
 		wk.stdin.Write(jb)
 		line, rerr := wk.reader.ReadString('\n')
 		if rerr != nil && line == "" {
-			return // worker died; the deadline path handles it
+			// the result pipe closed without an answer: the worker is gone
+			// (it exited, or was killed from outside, with or before this job)
+			died <- struct{}{}
+			return
 		}
 		var res workerResult
 		if uerr := json.Unmarshal([]byte(line), &res); uerr != nil {
+			died <- struct{}{}
 			return
 		}
 		done <- res
 	}()
 	select {
+	case <-died:
+		// noticed at once, not at the time budget; not a budget kill: the
+		// client is not penalised (E70)
+		handled = true
+		p.died(wk)
+		return false, 0, nil, errWorkerDied
 	case res := <-done:
 		wk.jobs++
 		if pw.cfg.WorkerRecycleAfter > 0 && wk.jobs >= pw.cfg.WorkerRecycleAfter {
@@ -251,6 +271,8 @@ func (p *Proxy) workerServe(w http.ResponseWriter, r *http.Request, sampleID str
 		p.timeout(w, r, sampleID, start, "time budget expired before body processing")
 	case err == errNoWorker:
 		p.overload(w, r, sampleID, start, "no worker available")
+	case err == errWorkerDied:
+		p.engineFailure(w, r, body, sampleID, start, "worker died while holding the job")
 	case err != nil:
 		p.timeout(w, r, sampleID, start, "body-processor-error: "+err.Error())
 	case blocked && p.cfg.RuleEngine != "DetectionOnly":
@@ -287,6 +309,7 @@ var (
 	errOverBudget = fmt.Errorf("over budget")
 	errNoWorker   = fmt.Errorf("no worker available")
 	errKilled     = fmt.Errorf("worker killed at budget")
+	errWorkerDied = fmt.Errorf("worker died")
 )
 
 // workerHandle is one live worker subprocess.
