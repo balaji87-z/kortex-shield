@@ -1116,3 +1116,16 @@ Written before code and runs (plan: docs/plan-step28-operations.md).
   header `X-Kortex-Test-Fault: die`: the worker holding that job exits
   with status 3, or the in-process inspection panics. Without the setting
   the header does nothing. Shown on `/__kortex/config` as `test_fault`.
+
+### Found by the first shadow run of step 28 (E73)
+
+The `would_block` event listed every rule that matched in `DetectionOnly`.
+In blocking mode evaluation stops at the rule that refuses the request, so
+the `block` event of the same request is shorter: over 6,430 verdicts of
+the first run the `would_block` event had two ids more (949014 and 980014
+at PL1, 949016 and 980016 at PL2, the paranoia skip rules after the
+blocking rule), and for a body that does not parse it had the whole of
+phase 2 more. Decision: the shadow verdict is what blocking mode would
+have logged. The rule list of a `would_block` event ends at the rule that
+would have refused the request. The audit log of a `DetectionOnly` run
+still has every match.

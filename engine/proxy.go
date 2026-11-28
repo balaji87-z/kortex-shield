@@ -169,26 +169,37 @@ func previousMode(path string) string {
 	return prev
 }
 
-// shadowStatus is the status blocking mode would have answered with, read
-// from the rules that matched in DetectionOnly, where coraza enforces no
-// deny: 400 for the engine's body-parse rules (200002, 200003, 200007), which
-// come first in phase 2, 403 for the CRS blocking rules (949110, 949111).
-// 0 when no rule with a deny action matched.
-func shadowStatus(tx types.Transaction) int {
-	status := 0
+// shadowVerdict is what blocking mode would have done with a request that
+// DetectionOnly lets through, read from the rules that matched (coraza
+// enforces no deny in DetectionOnly): the status it would have answered
+// with, 400 for the engine's body-parse rules (200002, 200003, 200007) and
+// 403 for the CRS blocking rules (949110, 949111), and the rule ids a block
+// event would have carried, which end at the rule that would have refused
+// the request (E73: rules that sit after it are evaluated in DetectionOnly
+// only). Status 0 when no rule with a deny action matched.
+func shadowVerdict(tx types.Transaction) (int, []string) {
+	var ids []string
 	for _, mr := range tx.MatchedRules() {
 		r := mr.Rule()
 		if r == nil {
 			continue
 		}
+		id := fmt.Sprint(r.ID())
+		status := 0
 		switch r.ID() {
 		case 200002, 200003, 200007:
-			return http.StatusBadRequest
+			status = http.StatusBadRequest
 		case 949110, 949111:
 			status = http.StatusForbidden
 		}
+		if ruleIDRe.MatchString(id) {
+			ids = append(ids, id)
+		}
+		if status != 0 {
+			return status, ids
+		}
 	}
-	return status
+	return 0, nil
 }
 
 // logShadowVerdict writes the would_block event of a request that is
@@ -453,7 +464,8 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	p.logEncodingIssues(sampleID, r, body)
 
 	if p.cfg.RuleEngine == "DetectionOnly" {
-		p.logShadowVerdict(sampleID, start, shadowStatus(tx), matchedIDs(tx))
+		status, ids := shadowVerdict(tx)
+		p.logShadowVerdict(sampleID, start, status, ids)
 	}
 	p.forward(w, r, body, sampleID, start)
 	tx.ProcessLogging()

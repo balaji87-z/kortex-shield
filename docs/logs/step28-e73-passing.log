@@ -1,0 +1,32 @@
+# step-28 T2: E73 after the fix (working tree on 7928e8431c44b2a4597525b779f1ead0339e648c); 2026-11-28T18:32:59Z; go version go1.27.4 darwin/arm64
+# cd engine && go test -run 'TestE73|TestE69|TestE68' -count=1 -v .
+=== RUN   TestE68ModeEventAtStart
+=== RUN   TestE68ModeEventAtStart/start_1:_On
+=== RUN   TestE68ModeEventAtStart/start_2:_DetectionOnly
+=== RUN   TestE68ModeEventAtStart/start_3:_On
+--- PASS: TestE68ModeEventAtStart (0.06s)
+    --- PASS: TestE68ModeEventAtStart/start_1:_On (0.04s)
+    --- PASS: TestE68ModeEventAtStart/start_2:_DetectionOnly (0.01s)
+    --- PASS: TestE68ModeEventAtStart/start_3:_On (0.01s)
+=== RUN   TestE69ShadowVerdictEvent
+=== RUN   TestE69ShadowVerdictEvent/inprocess,_DetectionOnly
+=== RUN   TestE69ShadowVerdictEvent/inprocess,_blocking
+=== RUN   TestE69ShadowVerdictEvent/worker,_DetectionOnly
+=== RUN   TestE69ShadowVerdictEvent/worker,_blocking
+--- PASS: TestE69ShadowVerdictEvent (0.30s)
+    --- PASS: TestE69ShadowVerdictEvent/inprocess,_DetectionOnly (0.02s)
+    --- PASS: TestE69ShadowVerdictEvent/inprocess,_blocking (0.01s)
+    --- PASS: TestE69ShadowVerdictEvent/worker,_DetectionOnly (0.14s)
+    --- PASS: TestE69ShadowVerdictEvent/worker,_blocking (0.14s)
+=== RUN   TestE73ShadowVerdictListsTheRulesOfTheBlock
+=== RUN   TestE73ShadowVerdictListsTheRulesOfTheBlock/inprocess_PL1
+=== RUN   TestE73ShadowVerdictListsTheRulesOfTheBlock/inprocess_PL2
+=== RUN   TestE73ShadowVerdictListsTheRulesOfTheBlock/worker_PL1
+=== RUN   TestE73ShadowVerdictListsTheRulesOfTheBlock/worker_PL2
+--- PASS: TestE73ShadowVerdictListsTheRulesOfTheBlock (0.65s)
+    --- PASS: TestE73ShadowVerdictListsTheRulesOfTheBlock/inprocess_PL1 (0.03s)
+    --- PASS: TestE73ShadowVerdictListsTheRulesOfTheBlock/inprocess_PL2 (0.03s)
+    --- PASS: TestE73ShadowVerdictListsTheRulesOfTheBlock/worker_PL1 (0.29s)
+    --- PASS: TestE73ShadowVerdictListsTheRulesOfTheBlock/worker_PL2 (0.31s)
+PASS
+ok  	kortexshield/engine	1.380s

@@ -149,9 +149,9 @@ func runJob(waf coraza.WAF, job *workerJob) workerResult {
 		res.Interrupted = true
 		res.Status = it2.Status
 		res.RuleIDs = matchedIDs(tx)
-	} else if would := shadowStatus(tx); would != 0 {
+	} else if would, ids := shadowVerdict(tx); would != 0 {
 		res.WouldStatus = would
-		res.RuleIDs = matchedIDs(tx)
+		res.RuleIDs = ids
 	}
 	tx.ProcessLogging()
 	return res
