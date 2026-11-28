@@ -1,0 +1,32 @@
+# step-28 T2: E68, E69 before the changes, engine 93f8eb17ef95092bba26f0a5ce002e1abfaae85b plus the tests; 2026-11-28T18:22:05Z; go version go1.27.4 darwin/arm64
+# cd engine && go test -run 'TestE68|TestE69' -count=1 -v .
+=== RUN   TestE68ModeEventAtStart
+=== RUN   TestE68ModeEventAtStart/start_1:_On
+    step28_test.go:174: E68: want 1 mode event(s) in the events file after start 1, got 0
+=== RUN   TestE68ModeEventAtStart/start_2:_DetectionOnly
+    step28_test.go:174: E68: want 2 mode event(s) in the events file after start 2, got 0
+=== RUN   TestE68ModeEventAtStart/start_3:_On
+    step28_test.go:174: E68: want 3 mode event(s) in the events file after start 3, got 0
+--- FAIL: TestE68ModeEventAtStart (0.08s)
+    --- FAIL: TestE68ModeEventAtStart/start_1:_On (0.05s)
+    --- FAIL: TestE68ModeEventAtStart/start_2:_DetectionOnly (0.01s)
+    --- FAIL: TestE68ModeEventAtStart/start_3:_On (0.01s)
+=== RUN   TestE69ShadowVerdictEvent
+=== RUN   TestE69ShadowVerdictEvent/inprocess,_DetectionOnly
+    step28_test.go:244: E69 e69-query: want exactly 1 would_block event, got 0
+    step28_test.go:244: E69 e69-form: want exactly 1 would_block event, got 0
+    step28_test.go:244: E69 e69-badjson: want exactly 1 would_block event, got 0
+=== RUN   TestE69ShadowVerdictEvent/inprocess,_blocking
+=== RUN   TestE69ShadowVerdictEvent/worker,_DetectionOnly
+    step28_test.go:244: E69 e69-query: want exactly 1 would_block event, got 0
+    step28_test.go:244: E69 e69-form: want exactly 1 would_block event, got 0
+    step28_test.go:244: E69 e69-badjson: want exactly 1 would_block event, got 0
+=== RUN   TestE69ShadowVerdictEvent/worker,_blocking
+--- FAIL: TestE69ShadowVerdictEvent (0.36s)
+    --- FAIL: TestE69ShadowVerdictEvent/inprocess,_DetectionOnly (0.02s)
+    --- PASS: TestE69ShadowVerdictEvent/inprocess,_blocking (0.02s)
+    --- FAIL: TestE69ShadowVerdictEvent/worker,_DetectionOnly (0.16s)
+    --- PASS: TestE69ShadowVerdictEvent/worker,_blocking (0.16s)
+FAIL
+FAIL	kortexshield/engine	0.782s
+FAIL

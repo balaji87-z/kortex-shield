@@ -1,8 +1,11 @@
 package main
 
 import (
+	"fmt"
+	"net/url"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -134,4 +137,137 @@ func TestDiagT3dLateWorkerStart(t *testing.T) {
 	delay, _ := strconv.Atoi(os.Getenv("KORTEX_DIAG_T3D_DELAY_US"))
 	release()
 	time.Sleep(time.Duration(delay) * time.Microsecond)
+}
+
+// ---- step-28 T2: shadow mode as a logged switch (A5) ----------------------------
+
+func s28EventsOf(t *testing.T, eventsFile, decision string) []map[string]any {
+	t.Helper()
+	var out []map[string]any
+	for _, ev := range readEvents(t, eventsFile) {
+		if ev["decision"] == decision {
+			out = append(out, ev)
+		}
+	}
+	return out
+}
+
+// E68: the engine writes one `mode` event at every start, naming the rule
+// engine mode, the paranoia levels, the fail mode and the mode of the
+// previous start read from the same events file. Switching the mode is a
+// restart with another KORTEX_RULE_ENGINE; the switch is in the events file.
+func TestE68ModeEventAtStart(t *testing.T) {
+	events := filepath.Join(t.TempDir(), "shared-events.jsonl")
+	starts := []struct{ mode, wantPrev string }{
+		{"On", "none"},
+		{"DetectionOnly", "On"},
+		{"On", "DetectionOnly"},
+	}
+	for i, st := range starts {
+		t.Run(fmt.Sprintf("start %d: %s", i+1, st.mode), func(t *testing.T) {
+			srv, _ := newEnv(t, map[string]string{"KORTEX_RULE_ENGINE": st.mode, "KORTEX_EVENTS_FILE": events})
+			if st, _ := rawExchange(t, strings.TrimPrefix(srv.URL, "http://"), "GET /hello HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"); st != 200 {
+				t.Fatalf("E68: a plain request must be served, got %d", st)
+			}
+			modes := s28EventsOf(t, events, "mode")
+			if len(modes) != i+1 {
+				t.Fatalf("E68: want %d mode event(s) in the events file after start %d, got %d", i+1, i+1, len(modes))
+			}
+			reason, _ := modes[i]["reason"].(string)
+			for _, want := range []string{"rule_engine=" + st.mode, "blocking_paranoia=1", "detection_paranoia=1", "fail_mode=closed", "previous=" + st.wantPrev} {
+				if !strings.Contains(" "+reason+" ", " "+want+" ") {
+					t.Errorf("E68: mode event reason %q lacks %q", reason, want)
+				}
+			}
+		})
+	}
+}
+
+// E69: in DetectionOnly a request the blocking mode would have refused is
+// forwarded and gets one `would_block` event with the status blocking mode
+// would have answered and the rule ids; a request the rules pass gets none.
+// In blocking mode the same request is blocked and gets no `would_block`
+// event. In-process (a query, then a body) and worker mode (a body).
+func TestE69ShadowVerdictEvent(t *testing.T) {
+	xssQuery := "/s?q=" + url.QueryEscape(s25XSS)
+	form := "q=" + url.QueryEscape(s25XSS)
+	get := func(id, target string) string {
+		return "GET " + target + " HTTP/1.1\r\nHost: localhost\r\nX-Kortex-Sample-Id: " + id + "\r\nConnection: close\r\n\r\n"
+	}
+	post := func(id, ct, body string) string {
+		return fmt.Sprintf("POST /form HTTP/1.1\r\nHost: localhost\r\nX-Kortex-Sample-Id: %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: close\r\n\r\n%s", id, ct, len(body), body)
+	}
+	for _, mode := range []struct {
+		name string
+		env  map[string]string
+	}{
+		{"inprocess", map[string]string{}},
+		{"worker", map[string]string{"KORTEX_WORKER_MODE": "on"}},
+	} {
+		t.Run(mode.name+", DetectionOnly", func(t *testing.T) {
+			env := map[string]string{"KORTEX_RULE_ENGINE": "DetectionOnly"}
+			for k, v := range mode.env {
+				env[k] = v
+			}
+			srv, events := newEnv(t, env)
+			addr := strings.TrimPrefix(srv.URL, "http://")
+			cases := []struct {
+				id, raw    string
+				wantStatus int // the status blocking mode would have sent; 0: no would_block event
+				wantRule   string
+			}{
+				{"e69-query", get("e69-query", xssQuery), 403, "941100"},
+				{"e69-form", post("e69-form", "application/x-www-form-urlencoded", form), 403, "941100"},
+				{"e69-badjson", post("e69-badjson", "application/json", `{"q": `), 400, ""},
+				{"e69-benign-get", get("e69-benign-get", "/hello?x=1"), 0, ""},
+				{"e69-benign-form", post("e69-benign-form", "application/x-www-form-urlencoded", "a=1&b=hello"), 0, ""},
+			}
+			for _, c := range cases {
+				backendHit = false
+				status, body := rawExchange(t, addr, c.raw)
+				if status != 200 || !strings.Contains(body, "stub-ok") || !backendHit {
+					t.Errorf("E69 %s: DetectionOnly must forward, got %d %q, backend hit %v", c.id, status, strings.TrimSpace(body), backendHit)
+				}
+				var got []map[string]any
+				for _, ev := range s28EventsOf(t, events, "would_block") {
+					if ev["sample_id"] == c.id {
+						got = append(got, ev)
+					}
+				}
+				if c.wantStatus == 0 {
+					if len(got) != 0 {
+						t.Errorf("E69 %s: want no would_block event, got %v", c.id, got)
+					}
+					continue
+				}
+				if len(got) != 1 {
+					t.Errorf("E69 %s: want exactly 1 would_block event, got %d", c.id, len(got))
+					continue
+				}
+				reason, _ := got[0]["reason"].(string)
+				if got[0]["status"] != float64(c.wantStatus) || !strings.HasPrefix(reason, "rules=") || !strings.Contains(reason, c.wantRule) {
+					t.Errorf("E69 %s: want status %d and rules with %q, got %v", c.id, c.wantStatus, c.wantRule, got[0])
+				}
+			}
+		})
+		t.Run(mode.name+", blocking", func(t *testing.T) {
+			srv, events := newEnv(t, mode.env)
+			addr := strings.TrimPrefix(srv.URL, "http://")
+			for _, c := range []struct {
+				id, raw string
+				want    int
+			}{
+				{"e69-on-query", get("e69-on-query", xssQuery), 403},
+				{"e69-on-form", post("e69-on-form", "application/x-www-form-urlencoded", form), 403},
+				{"e69-on-badjson", post("e69-on-badjson", "application/json", `{"q": `), 400},
+			} {
+				if status, body := rawExchange(t, addr, c.raw); status != c.want || !strings.Contains(body, "kortex-decision=block") {
+					t.Errorf("E69 %s: blocking mode: want %d kortex-decision=block, got %d %q", c.id, c.want, status, strings.TrimSpace(body))
+				}
+			}
+			if evs := s28EventsOf(t, events, "would_block"); len(evs) != 0 {
+				t.Errorf("E69: blocking mode must write no would_block event, got %d", len(evs))
+			}
+		})
+	}
 }
