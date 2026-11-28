@@ -1,0 +1,136 @@
+# Step-28 A7: worker processes killed with SIGKILL after the tenth of 40 requests; fail mode closed, then open; then the engine process killed
+== 2026-11-28T18:35:03Z, macOS 27.0 Darwin 27.0.0 arm64, go version go1.27.4 darwin/arm64, Python 3.15.2, load at start: load averages: 4.03 3.20 3.59
+== git 94b4df5fc1ebfc018006dcc0d7167d4e9719fa32, tracked paths changed under engine/: 0
+== engine binary sha256 0ed01b5918a670148d46ab101cd8d60e40cdb67693eb8f87c981c9d24c793a75 built from 94b4df5fc1ebfc018006dcc0d7167d4e9719fa32 with go version go1.27.4 darwin/arm64
+== requests: selected 20 attacks and 20 benign requests, all with a body; 10 before the kill, 30 after
+
+## fail mode closed
+== failmode-closed rule29 2026-11-28T18:35:04Z load: load averages: 4.03 3.20 3.59: {"backend_url":"http://127.0.0.1:13004","rule_engine":"On","blocking_paranoia":1,"detection_paranoia":1,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-next/engine/crs","listen_addr":"127.0.0.1:8098","events_file":"/Users/ivan/work/kortex-shield-next/out/s22-s28-failmode-closed.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-next/out/s22-s28-failmode-closed.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":true,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":false,"fail_mode":"closed","test_fault":false}
+== stats before: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":4,"busy":0,"spares":4,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== closed requests 1 to 10 runner: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:35:05+00:00", "ended_utc": "2026-11-28T18:35:05+00:00", "load_avg_start": [4.03, 3.2, 3.59], "load_avg_end": [4.03, 3.2, 3.59], "git_commit": "94b4df5fc1ebfc018006dcc0d7167d4e9719fa32", "manifest_sha256": "4dde4d7e6785de878a44a7e15639341ed41d3b65bb8b2a4451a8aa8d60f248b1", "default_user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36", "labels": {"engine": "kortex", "mode": "worker", "paranoia": "1", "step28": "failmode"}, "total_samples": 10, "responses_ok": 10, "blocked": 5, "error_count": 0, "block_rule": {"block_status": 403, "block_marker": "kortex-decision=block"}}
+== 2026-11-28T18:35:05Z kill -9 of the worker processes of engine 98238: 4 processes
+== stats after the kill, before the next request: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":4,"busy":0,"spares":4,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== closed requests 11 to 40 runner: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:35:05+00:00", "ended_utc": "2026-11-28T18:35:05+00:00", "load_avg_start": [4.03, 3.2, 3.59], "load_avg_end": [4.03, 3.2, 3.59], "git_commit": "94b4df5fc1ebfc018006dcc0d7167d4e9719fa32", "manifest_sha256": "9d8cf970e2c2423fdf68f4cba68eb7fe0a22b4d453386b934946b4182352918e", "default_user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36", "labels": {"engine": "kortex", "mode": "worker", "paranoia": "1", "step28": "failmode"}, "total_samples": 30, "responses_ok": 30, "blocked": 13, "error_count": 0, "block_rule": {"block_status": 403, "block_marker": "kortex-decision=block"}}
+== stats at the end: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":4,"busy":0,"spares":4,"recycled":0,"spawning":0,"deaths":4},"pending_heads":0}
+== per request (fail mode closed):
+    1 before the kill attack actv0-urlencoded-sqli-0933fb66           status 403 decision block          events block
+    2 before the kill benign hardben-efa26c15-login                   status 200 decision forwarded      events pass
+    3 before the kill attack actv0-json-sqli-0933fb66                 status 403 decision block          events block
+    4 before the kill benign hardben-939def6e-login                   status 200 decision forwarded      events pass
+    5 before the kill attack actv0-multipart-sqli-0933fb66            status 403 decision block          events block
+    6 before the kill benign hardben-e5aea8de-login                   status 200 decision forwarded      events pass
+    7 before the kill attack actv0-text-plain-sqli-0933fb66           status 403 decision block          events block
+    8 before the kill benign hardben-6f9aafa4-login                   status 200 decision forwarded      events pass
+    9 before the kill attack actv0-octet-stream-sqli-0933fb66         status 403 decision block          events block
+   10 before the kill benign hardben-fab595a9-login                   status 200 decision forwarded      events pass
+   11 after the kill  attack actv0-unknown-ct-sqli-0933fb66           status 503 decision engine-failure events engine-failure
+   12 after the kill  benign hardben-e32a908e-login                   status 503 decision engine-failure events engine-failure
+   13 after the kill  attack actv0-no-ct-sqli-0933fb66                status 503 decision engine-failure events engine-failure
+   14 after the kill  benign hardben-c0218512-login                   status 503 decision engine-failure events engine-failure
+   15 after the kill  attack actv0-urlencoded-sqli-6e47f23b           status 403 decision block          events block
+   16 after the kill  benign hardben-19c254d4-login                   status 200 decision forwarded      events pass
+   17 after the kill  attack actv0-json-sqli-6e47f23b                 status 403 decision block          events block
+   18 after the kill  benign hardben-d5a06b16-login                   status 200 decision forwarded      events pass
+   19 after the kill  attack actv0-multipart-sqli-6e47f23b            status 403 decision block          events block
+   20 after the kill  benign hardben-76ee7785-login                   status 200 decision forwarded      events pass
+   21 after the kill  attack actv0-text-plain-sqli-6e47f23b           status 403 decision block          events block
+   22 after the kill  benign hardben-4b26bf86-login                   status 200 decision forwarded      events pass
+   23 after the kill  attack actv0-octet-stream-sqli-6e47f23b         status 403 decision block          events block
+   24 after the kill  benign hardben-c0cd937c-login                   status 200 decision forwarded      events pass
+   25 after the kill  attack actv0-unknown-ct-sqli-6e47f23b           status 403 decision block          events block
+   26 after the kill  benign hardben-e20f3562-login                   status 200 decision forwarded      events pass
+   27 after the kill  attack actv0-no-ct-sqli-6e47f23b                status 403 decision block          events block
+   28 after the kill  benign hardben-0dea1f45-login                   status 200 decision forwarded      events pass
+   29 after the kill  attack actv0-urlencoded-sqli-8c187a93           status 403 decision block          events block
+   30 after the kill  benign hardben-65ad5876-login                   status 200 decision forwarded      events pass
+   31 after the kill  attack actv0-json-sqli-8c187a93                 status 403 decision block          events block
+   32 after the kill  benign hardben-ac0c6b2e-login                   status 200 decision forwarded      events pass
+   33 after the kill  attack actv0-multipart-sqli-8c187a93            status 403 decision block          events block
+   34 after the kill  benign hardben-6750b21f-login                   status 200 decision forwarded      events pass
+   35 after the kill  attack actv0-text-plain-sqli-8c187a93           status 403 decision block          events block
+   36 after the kill  benign hardben-3b33a427-login                   status 200 decision forwarded      events pass
+   37 after the kill  attack actv0-octet-stream-sqli-8c187a93         status 403 decision block          events block
+   38 after the kill  benign hardben-e6e62496-login                   status 200 decision forwarded      events pass
+   39 after the kill  attack actv0-unknown-ct-sqli-8c187a93           status 403 decision block          events block
+   40 after the kill  benign hardben-dde21246-login                   status 200 decision forwarded      events pass
+   counts:
+      after the kill, attack: 403 block: 13
+      after the kill, attack: 503 engine-failure: 2
+      after the kill, benign: 200 forwarded: 13
+      after the kill, benign: 503 engine-failure: 2
+      before the kill, attack: 403 block: 5
+      before the kill, benign: 200 forwarded: 5
+== events of this engine by decision: block 18, engine-failure 4, mode 1, pass 19
+== failure events:
+{"ts":"2026-11-28T18:35:05.584234Z","sample_id":"actv0-unknown-ct-sqli-0933fb66","decision":"engine-failure","status":503,"elapsed_ms":0.253,"reason":"worker died while holding the job"}
+{"ts":"2026-11-28T18:35:05.585639Z","sample_id":"hardben-e32a908e-login","decision":"engine-failure","status":503,"elapsed_ms":0.451,"reason":"worker died while holding the job"}
+{"ts":"2026-11-28T18:35:05.587019Z","sample_id":"actv0-no-ct-sqli-0933fb66","decision":"engine-failure","status":503,"elapsed_ms":0.476,"reason":"worker died while holding the job"}
+{"ts":"2026-11-28T18:35:05.588698Z","sample_id":"hardben-c0218512-login","decision":"engine-failure","status":503,"elapsed_ms":0.713,"reason":"worker died while holding the job"}
+
+## fail mode open
+== failmode-open rule29 2026-11-28T18:35:08Z load: load averages: 4.02 3.21 3.59: {"backend_url":"http://127.0.0.1:13004","rule_engine":"On","blocking_paranoia":1,"detection_paranoia":1,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-next/engine/crs","listen_addr":"127.0.0.1:8098","events_file":"/Users/ivan/work/kortex-shield-next/out/s22-s28-failmode-open.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-next/out/s22-s28-failmode-open.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":true,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":false,"fail_mode":"open","test_fault":false}
+== stats before: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":4,"busy":0,"spares":4,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== open requests 1 to 10 runner: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:35:08+00:00", "ended_utc": "2026-11-28T18:35:08+00:00", "load_avg_start": [4.02, 3.21, 3.59], "load_avg_end": [4.02, 3.21, 3.59], "git_commit": "94b4df5fc1ebfc018006dcc0d7167d4e9719fa32", "manifest_sha256": "4dde4d7e6785de878a44a7e15639341ed41d3b65bb8b2a4451a8aa8d60f248b1", "default_user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36", "labels": {"engine": "kortex", "mode": "worker", "paranoia": "1", "step28": "failmode"}, "total_samples": 10, "responses_ok": 10, "blocked": 5, "error_count": 0, "block_rule": {"block_status": 403, "block_marker": "kortex-decision=block"}}
+== 2026-11-28T18:35:08Z kill -9 of the worker processes of engine 98381: 4 processes
+== stats after the kill, before the next request: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":4,"busy":0,"spares":4,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== open requests 11 to 40 runner: {"base_url": "http://localhost:8098", "started_utc": "2026-11-28T18:35:09+00:00", "ended_utc": "2026-11-28T18:35:09+00:00", "load_avg_start": [4.02, 3.21, 3.59], "load_avg_end": [4.02, 3.21, 3.59], "git_commit": "94b4df5fc1ebfc018006dcc0d7167d4e9719fa32", "manifest_sha256": "9d8cf970e2c2423fdf68f4cba68eb7fe0a22b4d453386b934946b4182352918e", "default_user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36", "labels": {"engine": "kortex", "mode": "worker", "paranoia": "1", "step28": "failmode"}, "total_samples": 30, "responses_ok": 30, "blocked": 13, "error_count": 0, "block_rule": {"block_status": 403, "block_marker": "kortex-decision=block"}}
+== stats at the end: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":4,"busy":0,"spares":4,"recycled":0,"spawning":0,"deaths":4},"pending_heads":0}
+== per request (fail mode open):
+    1 before the kill attack actv0-urlencoded-sqli-0933fb66           status 403 decision block          events block
+    2 before the kill benign hardben-efa26c15-login                   status 200 decision forwarded      events pass
+    3 before the kill attack actv0-json-sqli-0933fb66                 status 403 decision block          events block
+    4 before the kill benign hardben-939def6e-login                   status 200 decision forwarded      events pass
+    5 before the kill attack actv0-multipart-sqli-0933fb66            status 403 decision block          events block
+    6 before the kill benign hardben-e5aea8de-login                   status 200 decision forwarded      events pass
+    7 before the kill attack actv0-text-plain-sqli-0933fb66           status 403 decision block          events block
+    8 before the kill benign hardben-6f9aafa4-login                   status 200 decision forwarded      events pass
+    9 before the kill attack actv0-octet-stream-sqli-0933fb66         status 403 decision block          events block
+   10 before the kill benign hardben-fab595a9-login                   status 200 decision forwarded      events pass
+   11 after the kill  attack actv0-unknown-ct-sqli-0933fb66           status 200 decision forwarded      events fail_open
+   12 after the kill  benign hardben-e32a908e-login                   status 200 decision forwarded      events fail_open
+   13 after the kill  attack actv0-no-ct-sqli-0933fb66                status 200 decision forwarded      events fail_open
+   14 after the kill  benign hardben-c0218512-login                   status 200 decision forwarded      events fail_open
+   15 after the kill  attack actv0-urlencoded-sqli-6e47f23b           status 403 decision block          events block
+   16 after the kill  benign hardben-19c254d4-login                   status 200 decision forwarded      events pass
+   17 after the kill  attack actv0-json-sqli-6e47f23b                 status 403 decision block          events block
+   18 after the kill  benign hardben-d5a06b16-login                   status 200 decision forwarded      events pass
+   19 after the kill  attack actv0-multipart-sqli-6e47f23b            status 403 decision block          events block
+   20 after the kill  benign hardben-76ee7785-login                   status 200 decision forwarded      events pass
+   21 after the kill  attack actv0-text-plain-sqli-6e47f23b           status 403 decision block          events block
+   22 after the kill  benign hardben-4b26bf86-login                   status 200 decision forwarded      events pass
+   23 after the kill  attack actv0-octet-stream-sqli-6e47f23b         status 403 decision block          events block
+   24 after the kill  benign hardben-c0cd937c-login                   status 200 decision forwarded      events pass
+   25 after the kill  attack actv0-unknown-ct-sqli-6e47f23b           status 403 decision block          events block
+   26 after the kill  benign hardben-e20f3562-login                   status 200 decision forwarded      events pass
+   27 after the kill  attack actv0-no-ct-sqli-6e47f23b                status 403 decision block          events block
+   28 after the kill  benign hardben-0dea1f45-login                   status 200 decision forwarded      events pass
+   29 after the kill  attack actv0-urlencoded-sqli-8c187a93           status 403 decision block          events block
+   30 after the kill  benign hardben-65ad5876-login                   status 200 decision forwarded      events pass
+   31 after the kill  attack actv0-json-sqli-8c187a93                 status 403 decision block          events block
+   32 after the kill  benign hardben-ac0c6b2e-login                   status 200 decision forwarded      events pass
+   33 after the kill  attack actv0-multipart-sqli-8c187a93            status 403 decision block          events block
+   34 after the kill  benign hardben-6750b21f-login                   status 200 decision forwarded      events pass
+   35 after the kill  attack actv0-text-plain-sqli-8c187a93           status 403 decision block          events block
+   36 after the kill  benign hardben-3b33a427-login                   status 200 decision forwarded      events pass
+   37 after the kill  attack actv0-octet-stream-sqli-8c187a93         status 403 decision block          events block
+   38 after the kill  benign hardben-e6e62496-login                   status 200 decision forwarded      events pass
+   39 after the kill  attack actv0-unknown-ct-sqli-8c187a93           status 403 decision block          events block
+   40 after the kill  benign hardben-dde21246-login                   status 200 decision forwarded      events pass
+   counts:
+      after the kill, attack: 200 forwarded: 2
+      after the kill, attack: 403 block: 13
+      after the kill, benign: 200 forwarded: 15
+      before the kill, attack: 403 block: 5
+      before the kill, benign: 200 forwarded: 5
+== events of this engine by decision: block 18, fail_open 4, mode 1, pass 19
+== failure events:
+{"ts":"2026-11-28T18:35:09.20522Z","sample_id":"actv0-unknown-ct-sqli-0933fb66","decision":"fail_open","status":0,"elapsed_ms":0.299,"reason":"worker died while holding the job; forwarded uninspected"}
+{"ts":"2026-11-28T18:35:09.206583Z","sample_id":"hardben-e32a908e-login","decision":"fail_open","status":0,"elapsed_ms":0.260,"reason":"worker died while holding the job; forwarded uninspected"}
+{"ts":"2026-11-28T18:35:09.209735Z","sample_id":"actv0-no-ct-sqli-0933fb66","decision":"fail_open","status":0,"elapsed_ms":0.689,"reason":"worker died while holding the job; forwarded uninspected"}
+{"ts":"2026-11-28T18:35:09.213241Z","sample_id":"hardben-c0218512-login","decision":"fail_open","status":0,"elapsed_ms":1.939,"reason":"worker died while holding the job; forwarded uninspected"}
+
+## the engine process itself killed (kill -9 98381 and its workers)
+== curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://localhost:8098/hello -> http_code 000, curl exit status 7
+== the backend directly, for comparison: http_code 200
+== load at end: load averages: 4.02 3.21 3.59
+S28-FAILMODE-DONE

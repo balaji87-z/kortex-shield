@@ -69,6 +69,33 @@ Notes
   reason `pending-heads`. The event of a head whose
   `X-Kortex-Sample-Id` line the engine cannot read has an empty
   `sample_id`.
+- Since step 28 (E68 to E73):
+  - `503 kortex-decision=engine-failure` is a new marker. The engine sends
+    it, with `KORTEX_FAIL_MODE=closed` (the default), when the inspection
+    of a request itself failed: the worker process that held the job died,
+    or in-process inspection panicked. One `engine-failure` event per such
+    answer. The request is not forwarded. It is not a rule decision and not
+    a time-budget or capacity refusal; those keep their own markers in both
+    fail modes. kortex_eval has no outcome for it: today such an answer is
+    classified `waf_pass` (status 503, no body marker, no audit entry; shown
+    in docs/logs/step28-failmode-outcome.txt). No dataset run produces the
+    marker; a new outcome class is an open question (reports/step-28.md).
+  - With `KORTEX_FAIL_MODE=open` the same failure forwards the request
+    uninspected. The answer is the backend's and carries no marker; the
+    only trace is one `fail_open` event (status 0), and there is no `pass`
+    event and no audit entry for that request.
+  - In `DetectionOnly` every request that blocking mode would have refused
+    by a rule gets one `would_block` event: `status` is the status blocking
+    mode would have sent (403, or 400 for the body-parser rules), `reason`
+    lists the same rule ids as the `block` event would. The request is
+    forwarded; the answer carries no marker.
+  - Every engine start writes one `mode` event (empty `sample_id`, status
+    0): `rule_engine=… blocking_paranoia=… detection_paranoia=…
+    fail_mode=… previous=…`, where `previous` is the `rule_engine` of the
+    last `mode` event in the same events file, or `none`.
+  - /__kortex/stats: `workers.spawning` (replacement workers being
+    started) and `workers.deaths` (workers found dead while holding a
+    job). /__kortex/config: `fail_mode`, `test_fault`.
 - Detection blocks must not depend on the content-type allow-list (criterion
   C4, decision 0002 addendum): the engine does not implement a content-type
   allow-list at all; CRS rules decide.

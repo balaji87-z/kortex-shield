@@ -1,0 +1,14 @@
+# step-28 T3: how kortex_eval (unchanged, rule 5) classifies the answers of the fail-mode run today
+# 2026-11-28T18:57:24Z git 94b4df5fc1ebfc018006dcc0d7167d4e9719fa32; input: docs/logs/runs/s28-failmode/<mode>/responses-11-40.jsonl, requests 11 to 14 (the four that met a dead worker)
+# kortex_eval.outcome.classify(response, audit, 'blocking'); audit=None because the engine wrote no audit entry for these requests (inspection did not finish)
+outcomes kortex_eval knows for engine refusals: waf_fail_closed_400, waf_fail_closed_413, waf_fail_closed_415, waf_fail_closed_503_overload, waf_fail_closed_503_timeout
+fail mode closed: actv0-unknown-ct-sqli-0933fb66     status 503 engine_decision engine-failure  blocked False -> outcome waf_pass
+fail mode closed: hardben-e32a908e-login             status 503 engine_decision engine-failure  blocked False -> outcome waf_pass
+fail mode closed: actv0-no-ct-sqli-0933fb66          status 503 engine_decision engine-failure  blocked False -> outcome waf_pass
+fail mode closed: hardben-c0218512-login             status 503 engine_decision engine-failure  blocked False -> outcome waf_pass
+fail mode open: actv0-unknown-ct-sqli-0933fb66     status 200 engine_decision None            blocked False -> outcome waf_pass
+fail mode open: hardben-e32a908e-login             status 200 engine_decision None            blocked False -> outcome waf_pass
+fail mode open: actv0-no-ct-sqli-0933fb66          status 200 engine_decision None            blocked False -> outcome waf_pass
+fail mode open: hardben-c0218512-login             status 200 engine_decision None            blocked False -> outcome waf_pass
+# closed: a 503 the client got from the engine is counted waf_pass (for an attack: a miss; for a benign request: a pass although the client was refused).
+# open: the forwarded request is counted waf_pass, which is what happened to it, but nothing in kortex_eval's input says it was not inspected.

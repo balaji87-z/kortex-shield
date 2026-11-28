@@ -1,0 +1,10 @@
+{"id": "actv0-urlencoded-sqli-0933fb66", "status": 403, "elapsed_ms": 7.2, "blocked": true, "body_marker": true, "engine_decision": "block", "error": null, "error_class": null}
+{"id": "hardben-efa26c15-login", "status": 200, "elapsed_ms": 1.8, "blocked": false, "body_marker": false, "engine_decision": null, "error": null, "error_class": null}
+{"id": "actv0-json-sqli-0933fb66", "status": 403, "elapsed_ms": 1.1, "blocked": true, "body_marker": true, "engine_decision": "block", "error": null, "error_class": null}
+{"id": "hardben-939def6e-login", "status": 200, "elapsed_ms": 1.4, "blocked": false, "body_marker": false, "engine_decision": null, "error": null, "error_class": null}
+{"id": "actv0-multipart-sqli-0933fb66", "status": 403, "elapsed_ms": 1.0, "blocked": true, "body_marker": true, "engine_decision": "block", "error": null, "error_class": null}
+{"id": "hardben-e5aea8de-login", "status": 200, "elapsed_ms": 1.3, "blocked": false, "body_marker": false, "engine_decision": null, "error": null, "error_class": null}
+{"id": "actv0-text-plain-sqli-0933fb66", "status": 403, "elapsed_ms": 1.0, "blocked": true, "body_marker": true, "engine_decision": "block", "error": null, "error_class": null}
+{"id": "hardben-6f9aafa4-login", "status": 200, "elapsed_ms": 1.3, "blocked": false, "body_marker": false, "engine_decision": null, "error": null, "error_class": null}
+{"id": "actv0-octet-stream-sqli-0933fb66", "status": 403, "elapsed_ms": 0.9, "blocked": true, "body_marker": true, "engine_decision": "block", "error": null, "error_class": null}
+{"id": "hardben-fab595a9-login", "status": 200, "elapsed_ms": 1.2, "blocked": false, "body_marker": false, "engine_decision": null, "error": null, "error_class": null}
