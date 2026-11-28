@@ -1,0 +1,39 @@
+# step-28 T2: E73 before the fix, engine 61e65ad8792669fe95d9fa7e4667280f86340227 plus the test; 2026-11-28T18:32:28Z; go version go1.27.4 darwin/arm64
+# cd engine && go test -run 'TestE73' -count=1 -v .
+=== RUN   TestE73ShadowVerdictListsTheRulesOfTheBlock
+=== RUN   TestE73ShadowVerdictListsTheRulesOfTheBlock/inprocess_PL1
+    step28_test.go:544: E73 e73-query: block event      "403 rules=900000,900001,900110,900990,900200,901111,[...],944014,949059,949159,949060,949160,949110"
+                      would_block event "403 rules=900000,900001,900110,900990,900200,901111,[...],949159,949060,949160,949110,949014,980014"
+    step28_test.go:544: E73 e73-form: block event      "403 rules=900000,900001,900110,900990,900200,900220,[...],944014,949059,949159,949060,949160,949110"
+                      would_block event "403 rules=900000,900001,900110,900990,900200,900220,[...],949159,949060,949160,949110,949014,980014"
+    step28_test.go:544: E73 e73-badjson: block event      "400 rules=900000,900001,900110,900990,900200,900220,[...],943013,944013,949052,949152,949013,980013"
+                      would_block event "400 rules=900000,900001,900110,900990,900200,900220,[...],949059,949159,949060,949160,949014,980014"
+=== RUN   TestE73ShadowVerdictListsTheRulesOfTheBlock/inprocess_PL2
+    step28_test.go:544: E73 e73-query: block event      "403 rules=900000,900001,900110,900990,900200,901111,[...],949159,949060,949160,949061,949161,949110"
+                      would_block event "403 rules=900000,900001,900110,900990,900200,901111,[...],949160,949061,949161,949110,949016,980016"
+    step28_test.go:544: E73 e73-form: block event      "403 rules=900000,900001,900110,900990,900200,900220,[...],949159,949060,949160,949061,949161,949110"
+                      would_block event "403 rules=900000,900001,900110,900990,900200,900220,[...],949160,949061,949161,949110,949016,980016"
+    step28_test.go:544: E73 e73-badjson: block event      "400 rules=900000,900001,900110,900990,900200,900220,[...],949052,949152,949053,949153,949015,980015"
+                      would_block event "400 rules=900000,900001,900110,900990,900200,900220,[...],949060,949160,949061,949161,949016,980016"
+=== RUN   TestE73ShadowVerdictListsTheRulesOfTheBlock/worker_PL1
+    step28_test.go:544: E73 e73-query: block event      "403 rules=900000,900001,900110,900990,900200,901111,[...],944014,949059,949159,949060,949160,949110"
+                      would_block event "403 rules=900000,900001,900110,900990,900200,901111,[...],949159,949060,949160,949110,949014,980014"
+    step28_test.go:544: E73 e73-form: block event      "403 rules=900000,900001,900110,900990,900200,900220,[...],944014,949059,949159,949060,949160,949110"
+                      would_block event "403 rules=900000,900001,900110,900990,900200,900220,[...],949159,949060,949160,949110,949014,980014"
+    step28_test.go:544: E73 e73-badjson: block event      "400 rules=900000,900001,900110,900990,900200,900220,[...],943013,944013,949052,949152,949013,980013"
+                      would_block event "400 rules=900000,900001,900110,900990,900200,900220,[...],949059,949159,949060,949160,949014,980014"
+=== RUN   TestE73ShadowVerdictListsTheRulesOfTheBlock/worker_PL2
+    step28_test.go:544: E73 e73-query: block event      "403 rules=900000,900001,900110,900990,900200,901111,[...],949159,949060,949160,949061,949161,949110"
+                      would_block event "403 rules=900000,900001,900110,900990,900200,901111,[...],949160,949061,949161,949110,949016,980016"
+    step28_test.go:544: E73 e73-form: block event      "403 rules=900000,900001,900110,900990,900200,900220,[...],949159,949060,949160,949061,949161,949110"
+                      would_block event "403 rules=900000,900001,900110,900990,900200,900220,[...],949160,949061,949161,949110,949016,980016"
+    step28_test.go:544: E73 e73-badjson: block event      "400 rules=900000,900001,900110,900990,900200,900220,[...],949052,949152,949053,949153,949015,980015"
+                      would_block event "400 rules=900000,900001,900110,900990,900200,900220,[...],949060,949160,949061,949161,949016,980016"
+--- FAIL: TestE73ShadowVerdictListsTheRulesOfTheBlock (0.65s)
+    --- FAIL: TestE73ShadowVerdictListsTheRulesOfTheBlock/inprocess_PL1 (0.05s)
+    --- FAIL: TestE73ShadowVerdictListsTheRulesOfTheBlock/inprocess_PL2 (0.03s)
+    --- FAIL: TestE73ShadowVerdictListsTheRulesOfTheBlock/worker_PL1 (0.29s)
+    --- FAIL: TestE73ShadowVerdictListsTheRulesOfTheBlock/worker_PL2 (0.28s)
+FAIL
+FAIL	kortexshield/engine	0.952s
+FAIL

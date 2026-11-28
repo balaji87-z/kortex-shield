@@ -494,3 +494,57 @@ func TestDiagWorkersKilledFromOutside(t *testing.T) {
 			i, status, strings.TrimSpace(body), took.Milliseconds(), evs, s["penalised_clients"], s["workers"])
 	}
 }
+
+// E73: the would_block event names the rules a block event would have
+// named. Found by the first shadow run of step 28: over 6,430 verdicts the
+// would_block event listed two rule ids more than the block event of the
+// same request in blocking mode (949014 and 980014 at PL1, 949016 and 980016
+// at PL2): rules that sit after the blocking rule and are evaluated only
+// when the request is not cut off there. The shadow verdict must be what
+// blocking mode would have logged, so the list ends at the rule that would
+// have refused the request.
+func TestE73ShadowVerdictListsTheRulesOfTheBlock(t *testing.T) {
+	requests := []struct{ id, raw string }{
+		{"e73-query", "GET /s?q=" + url.QueryEscape(s25XSS) + " HTTP/1.1\r\nHost: localhost\r\nX-Kortex-Sample-Id: e73-query\r\nConnection: close\r\n\r\n"},
+		{"e73-form", s28Post("e73-form", "q="+url.QueryEscape(s25XSS))},
+		{"e73-badjson", fmt.Sprintf("POST /form HTTP/1.1\r\nHost: localhost\r\nX-Kortex-Sample-Id: e73-badjson\r\nContent-Type: application/json\r\nContent-Length: 6\r\nConnection: close\r\n\r\n%s", `{"q": `)},
+	}
+	for _, mode := range []struct {
+		name string
+		env  map[string]string
+	}{
+		{"inprocess", map[string]string{}},
+		{"worker", map[string]string{"KORTEX_WORKER_MODE": "on"}},
+	} {
+		for _, pl := range []string{"1", "2"} {
+			t.Run(mode.name+" PL"+pl, func(t *testing.T) {
+				rulesOf := func(ruleEngine, decision string) map[string]string {
+					env := map[string]string{"KORTEX_RULE_ENGINE": ruleEngine, "KORTEX_BLOCKING_PARANOIA": pl, "KORTEX_DETECTION_PARANOIA": pl}
+					for k, v := range mode.env {
+						env[k] = v
+					}
+					srv, events := newEnv(t, env)
+					addr := strings.TrimPrefix(srv.URL, "http://")
+					for _, r := range requests {
+						rawExchange(t, addr, r.raw)
+					}
+					out := map[string]string{}
+					for _, ev := range s28EventsOf(t, events, decision) {
+						out[fmt.Sprint(ev["sample_id"])] = fmt.Sprintf("%v %v", ev["status"], ev["reason"])
+					}
+					return out
+				}
+				blocked := rulesOf("On", "block")
+				would := rulesOf("DetectionOnly", "would_block")
+				for _, r := range requests {
+					if blocked[r.id] == "" {
+						t.Fatalf("E73 %s: no block event in blocking mode", r.id)
+					}
+					if would[r.id] != blocked[r.id] {
+						t.Errorf("E73 %s: block event      %q\n              would_block event %q", r.id, blocked[r.id], would[r.id])
+					}
+				}
+			})
+		}
+	}
+}

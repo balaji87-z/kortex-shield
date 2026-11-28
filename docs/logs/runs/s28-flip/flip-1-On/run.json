@@ -1,0 +1,31 @@
+{
+  "base_url": "http://localhost:8097",
+  "started_utc": "2026-11-28T18:29:51+00:00",
+  "ended_utc": "2026-11-28T18:29:51+00:00",
+  "load_avg_start": [
+    2.43,
+    3.21,
+    3.82
+  ],
+  "load_avg_end": [
+    2.43,
+    3.21,
+    3.82
+  ],
+  "git_commit": "61e65ad8792669fe95d9fa7e4667280f86340227",
+  "manifest_sha256": "5d98ad9460101f746bc276a6e25031136fd9da35054e252c439a5df038aba5b7",
+  "default_user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "labels": {
+    "engine": "kortex",
+    "rule_engine": "On",
+    "step28": "flip"
+  },
+  "total_samples": 40,
+  "responses_ok": 40,
+  "blocked": 18,
+  "error_count": 0,
+  "block_rule": {
+    "block_status": 403,
+    "block_marker": "kortex-decision=block"
+  }
+}
