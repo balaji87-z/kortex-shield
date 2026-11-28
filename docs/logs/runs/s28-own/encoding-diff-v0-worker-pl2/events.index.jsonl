@@ -1,0 +1,3 @@
+{"sample_id": "", "decision": "mode", "status": 0, "reason": "rule_engine=On blocking_paranoia=2 detection_paranoia=2 fail_mode=closed previous=none"}
+{"sample_id": "encd-query-pct-u-command-injection-029d9cca", "decision": "would_reject", "status": 0, "reason": "invalid-percent-sequence-in-query"}
+{"sample_id": "encd-urlencoded-pct-u-command-injection-029d9cca", "decision": "would_reject", "status": 0, "reason": "invalid-percent-sequence-in-body"}
