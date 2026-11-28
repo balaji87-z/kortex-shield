@@ -1048,3 +1048,71 @@ Decisions (defaults for the step-24 questions; open to the instructor):
   is shown; counted in the report). The other way to close E64, to judge
   and forward Go's form, would block it; it changes what the rules see
   (step 25, CRS suite) and is left as a question for the instructor.
+
+## Step-28 additions (2026-11-28): shutdown of the worker pool, shadow verdicts, fail mode
+
+Written before code and runs (plan: docs/plan-step28-operations.md).
+
+### What reading the code found
+
+- **Background worker spawns outlive the pool.** `pool.kill` and
+  `pool.retire` replace a worker from a goroutine nobody waits for;
+  `pool.close` stops only the workers that are idle at that moment, and
+  no caller closes the pool at all (the tests do not, `main` does not).
+  The `spawnWG` field of the pool is declared and never used. A worker
+  child creates the audit log file when it starts, so a worker that
+  starts late writes into a directory its engine has already left.
+- **A worker that dies is treated as a slow request.** The goroutine that
+  reads a worker's answer returns silently when the pipe closes ("the
+  deadline path handles it"). The request then waits for the rest of its
+  time budget, is answered `503 kortex-decision=timeout` with a
+  `worker-killed` event, and its client is penalised for 10 s, although
+  the client did nothing.
+- **A panic in in-process body inspection ends the engine.** The
+  inspection runs in a goroutine started by the handler; Go's HTTP server
+  recovers panics of the handler goroutine only.
+- **The events file does not carry the shadow verdict or the mode.** In
+  `DetectionOnly` every request gets `pass` / `forwarding`; that it would
+  have been blocked is in the audit log only. No event records the mode
+  or a change of it.
+
+### Decisions
+
+- **Pool shutdown (E67).** The pool has a closed state. Background spawns
+  are counted while they run (`workers.spawning` on `/__kortex/stats`). A
+  spawn that finishes after the pool was closed stops the worker it
+  created. `close` stops the idle workers, then waits for the running
+  spawns. The engine closes the pool when it shuts down.
+- **`mode` event (E68).** One event per start: `decision` `mode`, reason
+  `rule_engine=<mode> blocking_paranoia=<n> detection_paranoia=<n>
+  fail_mode=<mode> previous=<mode of the last mode event in the same
+  events file, or none>`. The switch itself stays the start-up setting
+  `KORTEX_RULE_ENGINE`: changing it needs a restart and no code change.
+- **`would_block` event (E69).** In `DetectionOnly` the engine decides
+  what blocking mode would have done from the matched rules: a rule whose
+  disruptive action is `deny` matched (CRS 949110 with the anomaly
+  threshold reached, or one of the engine's body-parse rules 200002,
+  200003, 200007). Such a request is forwarded as before and gets one
+  `would_block` event with the status blocking mode would have sent and
+  the rule ids. The criterion is measured, not assumed: per sample the
+  `would_block` set of a `DetectionOnly` run must equal the blocked set
+  of the blocking run (plan T2).
+- **Fail mode (E70 to E72).** `KORTEX_FAIL_MODE=closed|open`, default
+  `closed`. It decides one thing: what happens to a request whose
+  inspection could not be done because the inspecting code died (a worker
+  process that exits or is killed while it holds the job or before it is
+  handed the job; a panic in in-process inspection). `closed`:
+  `503 kortex-decision=engine-failure`, event `engine-failure`. `open`:
+  the request is forwarded uninspected, event `fail_open`. Either way the
+  death is noticed when the result pipe closes, not at the time budget;
+  the client is not penalised; `workers.deaths` counts it; a replacement
+  is spawned.
+- **What the fail mode does not cover.** Time-budget and capacity
+  refusals (`timeout`, `overload`, `limit`) stay refusals in both modes: a
+  sender controls how slow or large a request is, so letting those
+  through on `open` would be a way to skip inspection. The death of the
+  whole engine process cannot be handled by the engine.
+- **Test hook.** `KORTEX_TEST_FAULT=on` (TEST ONLY) arms the request
+  header `X-Kortex-Test-Fault: die`: the worker holding that job exits
+  with status 3, or the in-process inspection panics. Without the setting
+  the header does nothing. Shown on `/__kortex/config` as `test_fault`.

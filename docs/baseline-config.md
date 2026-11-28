@@ -778,3 +778,42 @@ With the proxy layer aligned (client_max_body_size 0 on both engines):
 - Expected effect on the dataset runs: none on status or rule ids: the
   rules' view does not change, and the runner's stub backend answers 200
   to any target. Checked per sample against the step-25 runs.
+
+## Step-28: fail mode (documented BEFORE the run, rule 17)
+
+- What: `KORTEX_FAIL_MODE` = `closed` (default) or `open`. What the engine
+  does with a request whose inspection could not be done because the
+  inspecting code died (a worker process that exits or is killed, a panic
+  in in-process inspection). `closed`: `503 kortex-decision=engine-failure`
+  and an `engine-failure` event. `open`: the request is forwarded
+  uninspected and a `fail_open` event is written. Printed on
+  `/__kortex/config` as `fail_mode` and on the startup line.
+- Why: acceptance A7 asks that the failure behaviour be a setting and
+  match it. Until now a dead worker looked like a slow request (answered
+  after the full time budget, the client penalised).
+- Default `closed`: no baseline run sets it, and no dataset run kills a
+  worker, so no baseline number depends on it.
+- Not covered: time-budget, capacity and size refusals stay refusals in
+  both modes (docs/engine-design.md, step 28).
+- Reference: none upstream; this is the engine's own setting. The idea of
+  a per-site fail-open / fail-closed choice is acceptance A7's.
+
+## Step-28: fault hook for tests (documented BEFORE the run, rule 17)
+
+- What: `KORTEX_TEST_FAULT=on`, TEST ONLY. Arms the request header
+  `X-Kortex-Test-Fault: die`, which makes the worker that holds the job
+  exit, or the in-process inspection panic. Shown on `/__kortex/config`
+  as `test_fault`. Off by default; without it the header is ignored.
+- Why: a test of the failure behaviour must fail and pass
+  deterministically (rule 48), not by killing a process at a lucky moment.
+- Used by: tests E70 to E72 only. The A7 run kills worker processes with
+  SIGKILL and does not set it.
+
+## Step-28: mode and shadow-verdict events (documented BEFORE the run, rule 17)
+
+- What: no setting. The engine writes a `mode` event at every start and,
+  in `DetectionOnly`, a `would_block` event for every request blocking
+  mode would have refused (docs/engine-design.md, step 28).
+- Expected effect on the dataset runs: none on status or rule ids. The
+  events file gets one more line per start, and in `DetectionOnly` one
+  more per request that would have been blocked.
