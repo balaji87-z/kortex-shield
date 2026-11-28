@@ -32,8 +32,11 @@ type workerJob struct {
 
 // workerResult is the worker's answer, one JSON line on stdout.
 type workerResult struct {
-	Interrupted bool     `json:"interrupted"`
-	Status      int      `json:"status"`
+	Interrupted bool `json:"interrupted"`
+	Status      int  `json:"status"`
+	// WouldStatus: not interrupted, but a rule with a deny action matched
+	// (DetectionOnly): the status blocking mode would have sent (E69)
+	WouldStatus int      `json:"would_status,omitempty"`
 	RuleIDs     []string `json:"rule_ids,omitempty"`
 	Error       string   `json:"error,omitempty"`
 	ElapsedMS   int64    `json:"elapsed_ms"`
@@ -140,6 +143,9 @@ func runJob(waf coraza.WAF, job *workerJob) workerResult {
 		res.Interrupted = true
 		res.Status = it2.Status
 		res.RuleIDs = matchedIDs(tx)
+	} else if would := shadowStatus(tx); would != 0 {
+		res.WouldStatus = would
+		res.RuleIDs = matchedIDs(tx)
 	}
 	tx.ProcessLogging()
 	return res
@@ -202,6 +208,10 @@ func (p *pool) inspect(pw *Proxy, sampleID string, r *http.Request, start time.T
 		if res.Error != "" {
 			return false, 0, nil, fmt.Errorf("%s", res.Error)
 		}
+		if !res.Interrupted {
+			// status carries the shadow verdict (0: none)
+			return false, res.WouldStatus, res.RuleIDs, nil
+		}
 		return res.Interrupted, res.Status, res.RuleIDs, nil
 	case <-deadline:
 		// budget expired: SIGKILL the worker, count the kill, replace it.
@@ -247,6 +257,16 @@ func (p *Proxy) workerServe(w http.ResponseWriter, r *http.Request, sampleID str
 		p.blockWorker(w, sampleID, start, status, ruleIDs)
 	default:
 		p.logEncodingIssues(sampleID, r, body)
+		if !blocked {
+			p.logShadowVerdict(sampleID, start, status, ruleIDs)
+		} else {
+			// interrupted although the mode is DetectionOnly: cannot happen
+			// with coraza in DetectionOnly; recorded as a verdict all the same
+			if status == 0 {
+				status = http.StatusForbidden
+			}
+			p.logShadowVerdict(sampleID, start, status, ruleIDs)
+		}
 		p.forward(w, r, body, sampleID, start)
 	}
 }

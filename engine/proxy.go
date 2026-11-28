@@ -141,7 +141,63 @@ func buildHandler(cfg *Config) http.Handler {
 		trustedNets: parseTrustedProxies(cfg.TrustedProxies),
 		client:      &http.Client{Timeout: 60 * time.Second},
 	}
+	// E68: the mode the engine starts in, and the mode of the start before
+	// it, go into the events file: a switch of the mode is a restart with
+	// another KORTEX_RULE_ENGINE, and this line is its record.
+	p.events.log("", "mode", 0, time.Now(), fmt.Sprintf(
+		"rule_engine=%s blocking_paranoia=%d detection_paranoia=%d fail_mode=%s previous=%s",
+		cfg.RuleEngine, cfg.BlockingParanoia, cfg.DetectionParanoia, cfg.FailMode, previousMode(cfg.EventsFile)))
 	return p
+}
+
+var modeEventRe = regexp.MustCompile(`"decision":"mode".*"reason":"rule_engine=([A-Za-z]+) `)
+
+// previousMode returns the rule engine mode of the last `mode` event in an
+// events file, or "none".
+func previousMode(path string) string {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return "none"
+	}
+	prev := "none"
+	for _, line := range strings.Split(string(data), "\n") {
+		if m := modeEventRe.FindStringSubmatch(line); m != nil {
+			prev = m[1]
+		}
+	}
+	return prev
+}
+
+// shadowStatus is the status blocking mode would have answered with, read
+// from the rules that matched in DetectionOnly, where coraza enforces no
+// deny: 400 for the engine's body-parse rules (200002, 200003, 200007), which
+// come first in phase 2, 403 for the CRS blocking rules (949110, 949111).
+// 0 when no rule with a deny action matched.
+func shadowStatus(tx types.Transaction) int {
+	status := 0
+	for _, mr := range tx.MatchedRules() {
+		r := mr.Rule()
+		if r == nil {
+			continue
+		}
+		switch r.ID() {
+		case 200002, 200003, 200007:
+			return http.StatusBadRequest
+		case 949110, 949111:
+			status = http.StatusForbidden
+		}
+	}
+	return status
+}
+
+// logShadowVerdict writes the would_block event of a request that is
+// forwarded in DetectionOnly although blocking mode would have refused it
+// (E69).
+func (p *Proxy) logShadowVerdict(sampleID string, start time.Time, status int, ruleIDs []string) {
+	if p.cfg.RuleEngine != "DetectionOnly" || status == 0 {
+		return
+	}
+	p.events.log(sampleID, "would_block", status, start, "rules="+strings.Join(ruleIDs, ","))
 }
 
 func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -375,6 +431,9 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// encoding checks: LOG-ONLY (would_reject), never blocking
 	p.logEncodingIssues(sampleID, r, body)
 
+	if p.cfg.RuleEngine == "DetectionOnly" {
+		p.logShadowVerdict(sampleID, start, shadowStatus(tx), matchedIDs(tx))
+	}
 	p.forward(w, r, body, sampleID, start)
 	tx.ProcessLogging()
 }

@@ -58,6 +58,17 @@ type Config struct {
 	// XML://@* on the attack rules and XML attribute values are inspected.
 	// Default off, as in the setup of the pinned images.
 	XMLAttrInspect bool
+	// FailMode (step-28, A7): "closed" or "open". What happens to a request
+	// whose inspection could not be done because the inspecting code died
+	// (a worker process that exits or is killed, a panic in in-process
+	// inspection): closed answers 503 kortex-decision=engine-failure, open
+	// forwards the request uninspected with a fail_open event. Default
+	// closed. Time-budget, capacity and size refusals are not affected.
+	FailMode string
+	// TestFault (step-28): TEST ONLY. Arms the request header
+	// X-Kortex-Test-Fault: die, which makes the worker holding the job exit
+	// or the in-process inspection panic (rule 48).
+	TestFault bool
 	// RequestBodyTargetIDs is the sorted list of CRS rule ids that received a
 	// REQUEST_BODY target via SecRuleUpdateTargetById (step-18 T4, body
 	// parsing fidelity). Computed by directives() at WAF build; printed at
@@ -117,7 +128,17 @@ func loadConfig() *Config {
 		HeadTimeoutMS:        envInt("KORTEX_HEAD_TIMEOUT_MS", 30000),
 		MaxPendingHeads:      envInt("KORTEX_MAX_PENDING_HEADS", 256),
 		XMLAttrInspect:       os.Getenv("KORTEX_XML_ATTR_INSPECT") == "on",
+		FailMode:             failModeOf(os.Getenv("KORTEX_FAIL_MODE")),
+		TestFault:            os.Getenv("KORTEX_TEST_FAULT") == "on",
 	}
+}
+
+// failModeOf reads KORTEX_FAIL_MODE: "open" is open, anything else is closed.
+func failModeOf(v string) string {
+	if v == "open" {
+		return "open"
+	}
+	return "closed"
 }
 
 // crsTestSetup is the setup of the CRS regression suite (docs/baseline-config.md,

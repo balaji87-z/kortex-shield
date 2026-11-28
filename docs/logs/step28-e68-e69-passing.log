@@ -1,0 +1,24 @@
+# step-28 T2: E68, E69 after the changes (working tree on 4112455a3a8f14a081fc4de94e228d8e79b61e32); 2026-11-28T18:23:24Z; go version go1.27.4 darwin/arm64
+# cd engine && go test -run 'TestE68|TestE69' -count=1 -v .
+=== RUN   TestE68ModeEventAtStart
+=== RUN   TestE68ModeEventAtStart/start_1:_On
+=== RUN   TestE68ModeEventAtStart/start_2:_DetectionOnly
+=== RUN   TestE68ModeEventAtStart/start_3:_On
+--- PASS: TestE68ModeEventAtStart (0.07s)
+    --- PASS: TestE68ModeEventAtStart/start_1:_On (0.05s)
+    --- PASS: TestE68ModeEventAtStart/start_2:_DetectionOnly (0.01s)
+    --- PASS: TestE68ModeEventAtStart/start_3:_On (0.01s)
+=== RUN   TestE69ShadowVerdictEvent
+=== RUN   TestE69ShadowVerdictEvent/inprocess,_DetectionOnly
+=== RUN   TestE69ShadowVerdictEvent/inprocess,_blocking
+=== RUN   TestE69ShadowVerdictEvent/worker,_DetectionOnly
+=== RUN   TestE69ShadowVerdictEvent/worker,_blocking
+--- PASS: TestE69ShadowVerdictEvent (0.33s)
+    --- PASS: TestE69ShadowVerdictEvent/inprocess,_DetectionOnly (0.02s)
+    --- PASS: TestE69ShadowVerdictEvent/inprocess,_blocking (0.01s)
+    --- PASS: TestE69ShadowVerdictEvent/worker,_DetectionOnly (0.16s)
+    --- PASS: TestE69ShadowVerdictEvent/worker,_blocking (0.14s)
+PASS
+ok  	kortexshield/engine	0.962s
+# ten repeats: go test -run 'TestE68|TestE69' -count=10 -v . (top-level result lines counted)
+  20 --- PASS:
