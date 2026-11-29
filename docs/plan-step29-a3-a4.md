@@ -237,3 +237,23 @@ per sample: own five datasets, attacks-v1, wcp v0 and v1 (in-process and
 worker), the CRS suite, the parsing differential; the two new datasets;
 Go suites (with the fixture) and pytest. Report reports/step-29.md,
 baseline docs/baseline-v2.4.md, acceptance rows A3 and A4.
+
+## Addendum, written after the runs (what differed from the plan)
+
+- T2: 3 of the 56 hand-written documents were quarantined by the reach
+  check (well-formed XML that the engine's XML reader refuses), so
+  benign-hard-xml-v0 is frozen with 53 documents, 37 `ordinary` and 16
+  `code-like`.
+- T3: the runs with the switch on were made in-process and in worker
+  mode, not in-process only.
+- T4: condition 3 failed (4 of 37), so the default did not change and
+  none of the steps listed for a changed default were taken.
+- T5: the per-request check counts apart the requests the client never
+  sent, and compares the answer to a refused HEAD request by status (it
+  has no body, so no marker); the tool was corrected for the second case
+  after its first pass.
+- T9: the final runs were started side by side (docs/baseline-config.md,
+  step 29), at the instructor's request for a shorter run.
+- Not planned and done: a DIAGNOSTIC of the XML decoder settings outside
+  the engine, and a reading of which rules inspect attribute values with
+  the switch off. Details and every deviation: reports/step-29.md.

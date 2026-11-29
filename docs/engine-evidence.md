@@ -756,3 +756,58 @@ docs/baseline-v1.8.md.
   the engine process, more than one site per process, latency under a
   load generator that is not the bottleneck, on a quiet host or over a
   network.
+
+## Step-29 evidence (2026-11-28, baseline v2.4)
+
+- A3, the XML attribute switch measured (no engine change; engine code of
+  step 28, the switch set in the environment). Two datasets preregistered
+  and frozen: attacks-xmlattr-v0 (80 requests, 40 payloads x attribute
+  value and element text) and benign-hard-xml-v0 (53 hand-written
+  documents; 3 more quarantined). Blocked, off / on: attribute carrier 3
+  / 36 of 40 at PL1 and 3 / 39 at PL2; element text 36 / 36 and 39 / 39;
+  benign `ordinary` 1 / 5 of 37 at PL1 and 5 / 10 at PL2; `code-like` 1 /
+  14 of 16 at both. In-process equals worker in 16 of 16 pairs. With the
+  switch on, 0 status, worst-case-set and rule-id-set differences on
+  140,760 sample ids of the existing datasets against the step-28 runs,
+  and 1 of 158 parsing cases changes (`xml-attr`, forwarded to 403). The
+  default stays off by the criterion written before the runs (4 ordinary
+  documents newly blocked at PL1). Evidence: docs/logs/step29-xml-reach.txt,
+  step29-xml.txt, step29-xml-summary.txt, step29-xmlattr-on-vs-step28.txt.
+- Found in A3, not changed: with the switch off the CRS PHP rules still
+  read attribute values (docs/logs/step29-xmlattr-off-php-rules.txt; cause
+  HYPOTHESIS: a tag mismatch in rule 901181); three well-formed documents
+  with a non-empty `<param>` or `<link>` element are refused 400 by rule
+  200002 (docs/logs/step29-xml-quarantined-DIAGNOSTIC.txt; PROVEN outside
+  the engine for Go's XML decoder with Coraza's settings,
+  docs/logs/step29-DIAGNOSTIC-xml-autoclose.txt).
+- A4, test first (E74 to E76 failing in 4e0e1e7, passing in 18b0d59; E77
+  a guard): every answer of the engine has exactly one decision record
+  (21 kinds of answer, in-process and worker); the engine's own 502 is
+  `502 kortex-decision=backend-error` with a `backend-error` record;
+  requests to the admin paths have an `admin` record; a record names its
+  request (`tx_id` shared with the Coraza audit entry in both modes,
+  `client`, `method`, `host`, `path` without the query); in worker mode
+  the audit entry names the real client; every line is valid JSON for any
+  request bytes. Ten repeats, 40 PASS. Evidence:
+  docs/logs/step29-e74-e76-failing.log, step29-e74-e76-passing.log.
+- A4 on the dataset runs of the final engine: 88 runs, 161,860 requests answered: 161,860 have exactly one decision record that agrees with the answer, 0 have none, 0 have more than one; every record has `tx_id`, client and method; 56,208 blocks, each with a Coraza audit entry of the same id that names a rule; 0 lines that are not valid JSON. 124 more requests were never sent by the client (its library refuses the URL or a header) and have no record. Two of the answers (one HEAD request blocked at PL2, in-process and worker) carry no marker because an answer to HEAD has no body; there the record agrees by status. Evidence:
+  docs/logs/step29-audit-coverage.txt.
+- Alert mode on the final engine: 20 of 20 pairs of runs hold (blocking
+  against `DetectionOnly`), 6,430 blocks and 6,430 `would_block` records
+  on the same sample ids. Evidence: docs/logs/step29-shadow.txt.
+- DIAGNOSTIC, events file not writable: 3 requests answered 200, 403 and
+  400 as usual, no events file, 5 stderr lines, 1 Coraza audit entry.
+  Evidence: docs/logs/step29-unwritable-events-DIAGNOSTIC.txt.
+- After the engine changes, per sample against the step-28 runs: 0
+  status, worst-case-set and rule-id-set differences on the five own
+  datasets, benign-wcp-v0 and v1, attacks-v1 and the CRS suite; 0 answers
+  changed in the 158 cases of the parsing differential; the two XML
+  datasets unchanged against their first runs. Evidence:
+  docs/logs/step29-own-vs-step28.txt, step29-parity-vs-step28.txt,
+  step29-attacks-v1-vs-step28.txt, step29-ftw-vs-step28.txt,
+  step29-parsing-diff-vs-step28.txt, step29-xml-final-vs-first.txt.
+- NOT MEASURED in step 29: natural XML traffic with attributes (none
+  available); the engine with the renamed XML documents; the connector
+  and ModSecurity images on the two XML datasets; per-request record
+  coverage of the CRS-suite runs; alert delivery; log integrity,
+  retention and review; latency with the longer records.

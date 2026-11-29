@@ -116,3 +116,30 @@ Notes
   answer by status only.
 - The effective configuration is printed at startup and served as JSON on
   /__kortex/config (loopback only), so it is provable in-container.
+- Step 29 (A4): every answer the engine writes itself now has a marker
+  and one decision record.
+  - New answers: `502 kortex-decision=backend-error` (the engine could not
+    reach the backend, or the backend refused the forwarded request as
+    malformed; before: a bare 502 with Go's text) and
+    `403 kortex-decision=admin` (an admin path asked for by a client that
+    is not on loopback; before: `forbidden`). kortex_eval does not know
+    either marker and classifies the answer by status, as before.
+  - New decisions in the events file: `backend-error` (status 502, reason
+    `unreachable` or `bad-upstream-request`; the same request also has
+    its `pass` record) and `admin` (status 200, reason `config` or
+    `stats`; or status 403, reason `<path> refused: client not on
+    loopback`).
+  - Every line is one JSON object written by a JSON encoder:
+    `{"ts","sample_id","decision","status","elapsed_ms","reason","tx_id",
+    "client","method","host","path"}`. `tx_id` is also the Coraza
+    transaction id of the same request, in-process and in worker mode;
+    `path` is the request target up to the first `?`, at most 256 bytes.
+    Passes and blocks have their own lines too (`pass`, status 0, reason
+    `forwarding`; `block`, with the status and the rule ids), unlike the
+    older text above says.
+  - The "NOT covered" item above (Go's parser answering 400 or 501 with no
+    marker) was closed in step 24: the gate refuses those heads itself
+    (`400 kortex-decision=framing`, reason `parser:<class>`).
+  - Still without a record: nothing the tests know of. If the events file
+    cannot be written, the answer is given and the record is lost (stderr
+    only).
