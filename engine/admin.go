@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"strconv"
 	"strings"
+	"time"
 )
 
 // isLoopback reports whether the remote address is a loopback address.
@@ -16,6 +18,24 @@ func isLoopback(remoteAddr string) bool {
 	}
 	ip := net.ParseIP(host)
 	return ip != nil && ip.IsLoopback()
+}
+
+// admin answers one of the /__kortex/ paths and writes its record (E74):
+// decision admin, status 200 with the path's name as the reason, or 403 for
+// a client that is not on loopback.
+func (p *Proxy) admin(w http.ResponseWriter, r *http.Request, rq reqRef, start time.Time, name string, serve http.HandlerFunc) {
+	if !isLoopback(r.RemoteAddr) {
+		p.events.log(rq, "admin", http.StatusForbidden, start, name+" refused: client not on loopback")
+		const answer = "403 kortex-decision=admin\n"
+		w.Header().Set("Connection", "close")
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Header().Set("Content-Length", strconv.Itoa(len(answer)))
+		w.WriteHeader(http.StatusForbidden)
+		fmt.Fprint(w, answer)
+		return
+	}
+	p.events.log(rq, "admin", http.StatusOK, start, name)
+	serve(w, r)
 }
 
 // adminConfig serves /__kortex/config on loopback only. The per-client

@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"os"
 	"strconv"
@@ -19,12 +20,18 @@ import (
 	"time"
 
 	"github.com/corazawaf/coraza/v3"
+	"github.com/corazawaf/coraza/v3/types"
 )
 
 // workerJob is one inspection job, framed as a single JSON line on the
 // worker's stdin.
 type workerJob struct {
 	SampleID string `json:"sample_id"`
+	// TxID is the id of the request's audit record, used as the Coraza
+	// transaction id; Client is the peer address and port of the request's
+	// connection, so the audit entry names the real client (E75)
+	TxID   string `json:"tx_id,omitempty"`
+	Client string `json:"client,omitempty"`
 	requestView
 	BodyB64 string `json:"body_b64,omitempty"`
 	HoldMS  int64  `json:"hold_ms,omitempty"`
@@ -104,14 +111,24 @@ func workerMain() {
 // phase 1, body write, phase 2.
 func runJob(waf coraza.WAF, job *workerJob) workerResult {
 	start := time.Now()
-	tx := waf.NewTransaction()
+	var tx types.Transaction
+	if job.TxID != "" {
+		tx = waf.NewTransactionWithID(job.TxID)
+	} else {
+		tx = waf.NewTransaction()
+	}
 	defer tx.Close()
 	res := workerResult{}
 	defer func() {
 		res.ElapsedMS = time.Since(start).Milliseconds()
 	}()
 	job.requestView.feed(tx)
-	tx.ProcessConnection("127.0.0.1", 0, "127.0.0.1", 80)
+	clientIP, clientPort := "127.0.0.1", 0
+	if host, portStr, err := net.SplitHostPort(job.Client); err == nil {
+		clientIP = host
+		clientPort, _ = strconv.Atoi(portStr)
+	}
+	tx.ProcessConnection(clientIP, clientPort, "127.0.0.1", 80)
 	if job.HoldMS > 0 {
 		time.Sleep(time.Duration(job.HoldMS) * time.Millisecond)
 	}
@@ -160,7 +177,7 @@ func runJob(waf coraza.WAF, job *workerJob) workerResult {
 // workerInspect runs the body inspection through the worker pool. It owns
 // the lane slot for the duration and releases it on EVERY return path —
 // including the kill path — which is what bounds the engine's CPU.
-func (p *pool) inspect(pw *Proxy, sampleID string, r *http.Request, start time.Time, body []byte) (blocked bool, status int, ruleIDs []string, err error) {
+func (p *pool) inspect(pw *Proxy, rq reqRef, r *http.Request, start time.Time, body []byte) (blocked bool, status int, ruleIDs []string, err error) {
 	remaining := time.Duration(pw.cfg.EngineTimeBudgetMS)*time.Millisecond - time.Since(start)
 	if remaining <= 0 {
 		return false, 0, nil, errOverBudget
@@ -178,7 +195,7 @@ func (p *pool) inspect(pw *Proxy, sampleID string, r *http.Request, start time.T
 			p.release(wk)
 		}
 	}()
-	job := workerJob{SampleID: sampleID, requestView: viewOf(r)}
+	job := workerJob{SampleID: rq.sampleID, TxID: rq.txID, Client: rq.client, requestView: viewOf(r)}
 	if pw.cfg.TestHoldBodyMS > 0 && r.Header.Get("X-Kortex-Test-Hold") == "1" {
 		job.HoldMS = pw.cfg.TestHoldBodyMS
 	}
@@ -245,11 +262,11 @@ func (p *pool) inspect(pw *Proxy, sampleID string, r *http.Request, start time.T
 // workerServe is the worker-mode body path: fairness gates, one worker
 // job bounded by the remaining budget, then block/forward. The lane slot
 // is released on every return path (bounded CPU property).
-func (p *Proxy) workerServe(w http.ResponseWriter, r *http.Request, sampleID string, start time.Time, body []byte, inflight *atomic.Int64) {
+func (p *Proxy) workerServe(w http.ResponseWriter, r *http.Request, rq reqRef, start time.Time, body []byte, inflight *atomic.Int64) {
 	defer inflight.Add(-1)
 	key := clientKey(r, p.trustedNets)
 	if p.fair.penalised(key) {
-		p.overload(w, r, sampleID, start, "client penalty after kill")
+		p.overload(w, r, rq, start, "client penalty after kill")
 		return
 	}
 	lane := "small"
@@ -257,51 +274,51 @@ func (p *Proxy) workerServe(w http.ResponseWriter, r *http.Request, sampleID str
 		lane = "large"
 	}
 	if !p.fair.acquire(key, lane) {
-		p.overload(w, r, sampleID, start, "per-client in-flight cap")
+		p.overload(w, r, rq, start, "per-client in-flight cap")
 		return
 	}
 	defer p.fair.release(key, lane)
-	blocked, status, ruleIDs, err := p.wpool.inspect(p, sampleID, r, start, body)
+	blocked, status, ruleIDs, err := p.wpool.inspect(p, rq, r, start, body)
 	switch {
 	case err == errKilled:
 		p.fair.penalise(key)
-		p.events.log(sampleID, "worker-killed", 503, start, "budget expired; worker SIGKILLed")
-		p.timeout(w, r, sampleID, start, "time budget expired in body processing (worker killed)")
+		p.events.log(rq, "worker-killed", 503, start, "budget expired; worker SIGKILLed")
+		p.timeout(w, r, rq, start, "time budget expired in body processing (worker killed)")
 	case err == errOverBudget:
-		p.timeout(w, r, sampleID, start, "time budget expired before body processing")
+		p.timeout(w, r, rq, start, "time budget expired before body processing")
 	case err == errNoWorker:
-		p.overload(w, r, sampleID, start, "no worker available")
+		p.overload(w, r, rq, start, "no worker available")
 	case err == errWorkerDied:
-		p.engineFailure(w, r, body, sampleID, start, "worker died while holding the job")
+		p.engineFailure(w, r, body, rq, start, "worker died while holding the job")
 	case err != nil:
-		p.timeout(w, r, sampleID, start, "body-processor-error: "+err.Error())
+		p.timeout(w, r, rq, start, "body-processor-error: "+err.Error())
 	case blocked && p.cfg.RuleEngine != "DetectionOnly":
-		p.blockWorker(w, sampleID, start, status, ruleIDs)
+		p.blockWorker(w, rq, start, status, ruleIDs)
 	default:
-		p.logEncodingIssues(sampleID, r, body)
+		p.logEncodingIssues(rq, r, body)
 		if !blocked {
-			p.logShadowVerdict(sampleID, start, status, ruleIDs)
+			p.logShadowVerdict(rq, start, status, ruleIDs)
 		} else {
 			// interrupted although the mode is DetectionOnly: cannot happen
 			// with coraza in DetectionOnly; recorded as a verdict all the same
 			if status == 0 {
 				status = http.StatusForbidden
 			}
-			p.logShadowVerdict(sampleID, start, status, ruleIDs)
+			p.logShadowVerdict(rq, start, status, ruleIDs)
 		}
-		p.forward(w, r, body, sampleID, start)
+		p.forward(w, r, body, rq, start)
 	}
 }
 
 // blockWorker answers a block decided by a worker result.
-func (p *Proxy) blockWorker(w http.ResponseWriter, sampleID string, start time.Time, status int, ruleIDs []string) {
+func (p *Proxy) blockWorker(w http.ResponseWriter, rq reqRef, start time.Time, status int, ruleIDs []string) {
 	w.Header().Set("Connection", "close")
 	if status == 0 {
 		status = http.StatusForbidden
 	}
 	w.WriteHeader(status)
 	ids := strings.Join(ruleIDs, ",")
-	p.events.log(sampleID, "block", status, start, "rules="+ids)
+	p.events.log(rq, "block", status, start, "rules="+ids)
 	fmt.Fprintf(w, "%d kortex-decision=block rules=%s\n", status, ids)
 }
 

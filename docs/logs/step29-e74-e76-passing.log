@@ -1,0 +1,98 @@
+# step-29 A4: E74 to E77 with the engine changes, at 23411e76fb9b72fde5f1fbdf48a4461256e04f55 plus the working tree (engine/events.go, proxy.go, admin.go, worker.go, listener.go), 2026-11-29T04:51:39Z, go version go1.27.4 darwin/arm64
+$ cd engine && go test -count=1 -run 'TestE74|TestE75|TestE76|TestE77' -v .
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/pass
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/block-403
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/block-400-body-parse
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/framing
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/limit
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/content-encoding
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/timeout
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/overload
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/engine-failure
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/fail-open
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/backend-unreachable
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/admin-config
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/admin-stats
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/worker:_pass
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/worker:_block-403
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/worker:_block-400-body-parse
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/worker:_timeout
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/worker:_engine-failure
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/worker:_fail-open
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/worker:_backend-unreachable
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/admin-refused
+--- PASS: TestE74EveryAnswerHasOneDecisionRecord (1.59s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/pass (0.05s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/block-403 (0.01s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/block-400-body-parse (0.01s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/framing (0.01s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/limit (0.01s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/content-encoding (0.01s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/timeout (0.01s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/overload (0.01s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/engine-failure (0.01s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/fail-open (0.01s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/backend-unreachable (0.01s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/admin-config (0.01s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/admin-stats (0.01s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/worker:_pass (0.18s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/worker:_block-403 (0.18s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/worker:_block-400-body-parse (0.18s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/worker:_timeout (0.17s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/worker:_engine-failure (0.22s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/worker:_fail-open (0.22s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/worker:_backend-unreachable (0.19s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/admin-refused (0.03s)
+=== RUN   TestE75RecordIdentifiesTheRequest
+=== RUN   TestE75RecordIdentifiesTheRequest/in-process/block
+=== RUN   TestE75RecordIdentifiesTheRequest/in-process/pass
+=== RUN   TestE75RecordIdentifiesTheRequest/worker/block
+=== RUN   TestE75RecordIdentifiesTheRequest/worker/pass
+=== RUN   TestE75RecordIdentifiesTheRequest/gate/framing
+=== RUN   TestE75RecordIdentifiesTheRequest/gate/long-path-is-cut
+--- PASS: TestE75RecordIdentifiesTheRequest (0.42s)
+    --- PASS: TestE75RecordIdentifiesTheRequest/in-process/block (0.01s)
+    --- PASS: TestE75RecordIdentifiesTheRequest/in-process/pass (0.02s)
+    --- PASS: TestE75RecordIdentifiesTheRequest/worker/block (0.18s)
+    --- PASS: TestE75RecordIdentifiesTheRequest/worker/pass (0.18s)
+    --- PASS: TestE75RecordIdentifiesTheRequest/gate/framing (0.02s)
+    --- PASS: TestE75RecordIdentifiesTheRequest/gate/long-path-is-cut (0.01s)
+=== RUN   TestE76EveryRecordIsValidJSON
+=== RUN   TestE76EveryRecordIsValidJSON/in-process/sample_id_with_bytes_above_0x7f,_forwarded
+=== RUN   TestE76EveryRecordIsValidJSON/in-process/sample_id_with_bytes_above_0x7f,_blocked
+=== RUN   TestE76EveryRecordIsValidJSON/in-process/sample_id_with_a_control_byte,_refused_by_the_gate
+=== RUN   TestE76EveryRecordIsValidJSON/in-process/path_with_bytes_above_0x7f_and_a_quote
+=== RUN   TestE76EveryRecordIsValidJSON/in-process/method_with_a_quote_and_a_backslash,_refused_by_the_gate
+=== RUN   TestE76EveryRecordIsValidJSON/worker/sample_id_with_bytes_above_0x7f,_forwarded
+=== RUN   TestE76EveryRecordIsValidJSON/worker/sample_id_with_bytes_above_0x7f,_blocked
+=== RUN   TestE76EveryRecordIsValidJSON/worker/sample_id_with_a_control_byte,_refused_by_the_gate
+=== RUN   TestE76EveryRecordIsValidJSON/worker/path_with_bytes_above_0x7f_and_a_quote
+=== RUN   TestE76EveryRecordIsValidJSON/worker/method_with_a_quote_and_a_backslash,_refused_by_the_gate
+--- PASS: TestE76EveryRecordIsValidJSON (0.97s)
+    --- PASS: TestE76EveryRecordIsValidJSON/in-process/sample_id_with_bytes_above_0x7f,_forwarded (0.01s)
+    --- PASS: TestE76EveryRecordIsValidJSON/in-process/sample_id_with_bytes_above_0x7f,_blocked (0.02s)
+    --- PASS: TestE76EveryRecordIsValidJSON/in-process/sample_id_with_a_control_byte,_refused_by_the_gate (0.02s)
+    --- PASS: TestE76EveryRecordIsValidJSON/in-process/path_with_bytes_above_0x7f_and_a_quote (0.02s)
+    --- PASS: TestE76EveryRecordIsValidJSON/in-process/method_with_a_quote_and_a_backslash,_refused_by_the_gate (0.01s)
+    --- PASS: TestE76EveryRecordIsValidJSON/worker/sample_id_with_bytes_above_0x7f,_forwarded (0.18s)
+    --- PASS: TestE76EveryRecordIsValidJSON/worker/sample_id_with_bytes_above_0x7f,_blocked (0.18s)
+    --- PASS: TestE76EveryRecordIsValidJSON/worker/sample_id_with_a_control_byte,_refused_by_the_gate (0.18s)
+    --- PASS: TestE76EveryRecordIsValidJSON/worker/path_with_bytes_above_0x7f_and_a_quote (0.18s)
+    --- PASS: TestE76EveryRecordIsValidJSON/worker/method_with_a_quote_and_a_backslash,_refused_by_the_gate (0.17s)
+=== RUN   TestE77RecordsHoldNoQueryHeaderOrBodyData
+=== RUN   TestE77RecordsHoldNoQueryHeaderOrBodyData/in-process/forwarded
+=== RUN   TestE77RecordsHoldNoQueryHeaderOrBodyData/in-process/blocked
+=== RUN   TestE77RecordsHoldNoQueryHeaderOrBodyData/in-process/refused_by_the_gate
+=== RUN   TestE77RecordsHoldNoQueryHeaderOrBodyData/worker/forwarded
+=== RUN   TestE77RecordsHoldNoQueryHeaderOrBodyData/worker/blocked
+=== RUN   TestE77RecordsHoldNoQueryHeaderOrBodyData/worker/refused_by_the_gate
+--- PASS: TestE77RecordsHoldNoQueryHeaderOrBodyData (0.59s)
+    --- PASS: TestE77RecordsHoldNoQueryHeaderOrBodyData/in-process/forwarded (0.02s)
+    --- PASS: TestE77RecordsHoldNoQueryHeaderOrBodyData/in-process/blocked (0.01s)
+    --- PASS: TestE77RecordsHoldNoQueryHeaderOrBodyData/in-process/refused_by_the_gate (0.01s)
+    --- PASS: TestE77RecordsHoldNoQueryHeaderOrBodyData/worker/forwarded (0.18s)
+    --- PASS: TestE77RecordsHoldNoQueryHeaderOrBodyData/worker/blocked (0.18s)
+    --- PASS: TestE77RecordsHoldNoQueryHeaderOrBodyData/worker/refused_by_the_gate (0.19s)
+PASS
+ok  	kortexshield/engine	3.844s

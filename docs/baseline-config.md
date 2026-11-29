@@ -843,3 +843,45 @@ With the proxy layer aligned (client_max_body_size 0 on both engines):
   `engine/crs/owasp-crs/rules/REQUEST-901-INITIALIZATION.conf`, rules
   901180 and 901181.
 
+
+## Step-29: the default of the XML attribute switch stays off (result of the criterion, recorded before the final runs)
+
+- The criterion of docs/plan-step29-a3-a4.md, T4, was applied to the runs
+  of docs/logs/step29-xml.txt and docs/logs/step29-xmlattr-on-vs-step28.txt.
+  Conditions 1 and 2 hold (0 differences in 140,760 sample ids of the
+  existing datasets; no attack request goes from blocked to not blocked).
+  Condition 3 fails: at PL1 four `ordinary` documents of benign-hard-xml-v0
+  are blocked with the switch on and pass with it off.
+- So `KORTEX_XML_ATTR_INSPECT` keeps its default `off`. No engine code
+  changes for A3. The final runs of this step use the default.
+
+## Step-29: what an event records, and two new decisions (documented BEFORE the runs, rule 17)
+
+- What: no new setting. From this step every line of the events file
+  carries `tx_id` (made by the engine per request and given to Coraza as
+  the transaction id, in-process and in worker mode), `client` (peer
+  address), `method`, `host` and `path` (the target up to the first `?`,
+  at most 256 bytes; never the query, headers or body). Two decisions are
+  added: `backend-error` (the engine's own 502, now answered as
+  `502 kortex-decision=backend-error`) and `admin` (every request to
+  `/__kortex/config` or `/__kortex/stats`, allowed or refused; the refusal
+  is `403 kortex-decision=admin`). In worker mode the worker is given the
+  client address, so a block's Coraza audit entry names the real client
+  instead of 127.0.0.1 port 0. Design: docs/engine-design.md, "Step-29
+  additions"; tests E74 to E77.
+- Why: acceptance A4 asks for an audit record for every decision. Before
+  this step three kinds of answer had none or one that could not be tied
+  to a request (docs/logs/step29-e74-e76-failing.log).
+- Expected effect on the dataset runs, written before them: no status and
+  no rule-id change. The events file of a run gains `admin` lines, because
+  the run scripts read `/__kortex/config` and `/__kortex/stats`; every
+  line gets longer. kortex_eval is not changed (rule 5).
+- How the final runs are started: the wcp runs go in two calls side by
+  side with the other runs (one call per paranoia level, engine ports
+  8197/8198 and 8297/8298, stub ports 13005 and 13006), to shorten the
+  wall time. Each run still has its own engine start, its own log capture
+  and one runner worker (rule 13). Statuses and rule ids do not depend on
+  the port; timings of these runs are not used for any claim.
+- Reference: none upstream; these are the engine's own records. The
+  transaction id is given through Coraza's `NewTransactionWithID`
+  (`engine/third_party/coraza-v3.8.1-kortex/waf.go`, interface `WAF`).

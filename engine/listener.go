@@ -94,7 +94,8 @@ func (l *gatedListener) acceptLoop() {
 		}
 		if gatePending.Add(1) > l.maxPending {
 			gatePending.Add(-1)
-			l.events.log("", "overload", 503, time.Now(), "pending-heads")
+			// no head was read: the record has an id and the client only
+			l.events.log(reqRef{txID: newTxID(), client: conn.RemoteAddr().String()}, "overload", 503, time.Now(), "pending-heads")
 			go refuseConn(conn, overloadGateResponse)
 			continue
 		}
@@ -135,15 +136,16 @@ func (l *gatedListener) gate(conn net.Conn) {
 	if res.pass {
 		res = forwardableTargetGate(head)
 	}
+	rq := refOfHead(conn, head)
 	if !res.pass {
 		// logged before the answer goes out, so the event exists by the
 		// time the client has read the 400
-		l.events.log(headSampleID(head), "framing", 400, start, res.reason)
+		l.events.log(rq, "framing", 400, start, res.reason)
 		refuseConn(conn, gateResponse)
 		return
 	}
 	select {
-	case l.ready <- &gatedConn{Conn: conn, prefix: head, hostLines: headHostLines(head)}:
+	case l.ready <- &gatedConn{Conn: conn, prefix: head, hostLines: headHostLines(head), ref: rq}:
 	case <-l.done:
 		conn.Close()
 	}
@@ -285,6 +287,7 @@ type gatedConn struct {
 	net.Conn
 	prefix    []byte
 	hostLines []string
+	ref       reqRef // the gate's name for the request (E75)
 }
 
 // headHostLines returns the values of the Host header lines of a raw head,
@@ -299,12 +302,17 @@ func headHostLines(head []byte) []string {
 
 type connCtxKey int
 
-const hostLinesKey connCtxKey = 0
+const (
+	hostLinesKey connCtxKey = 0
+	reqRefKey    connCtxKey = 1
+)
 
-// connContext hands the gate's view of the Host header to the handler.
+// connContext hands the gate's view of the Host header and the gate's name
+// for the request to the handler.
 func connContext(ctx context.Context, c net.Conn) context.Context {
 	if gc, ok := c.(*gatedConn); ok {
-		return context.WithValue(ctx, hostLinesKey, gc.hostLines)
+		ctx = context.WithValue(ctx, hostLinesKey, gc.hostLines)
+		return context.WithValue(ctx, reqRefKey, gc.ref)
 	}
 	return ctx
 }

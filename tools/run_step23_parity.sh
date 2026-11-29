@@ -21,6 +21,10 @@
 # that is not a pass or a block). Raw audit logs stay under out/ (rule 51).
 #
 # Usage: [STUB_PORT=13004] [WCP_DATA_DIR=dir] [PARITY_STEP=24] [PARITY_REF=dir] run_step23_parity.sh
+# PARITY_PLS (default "1 2") limits the paranoia levels of one call and
+# PARITY_LOG_TAG is added to the name of its log; ENGINE_PORT and
+# ENGINE_PORT_WORKER (default 8097 and 8098) are the engine's listen ports.
+# With these, two calls can run side by side (each with its own STUB_PORT).
 set -u
 cd "$(dirname "$0")/.."
 . tools/step22_lib.sh
@@ -31,7 +35,7 @@ DATA=${WCP_DATA_DIR:-data}
 S=${PARITY_STEP:-23}
 REF=${PARITY_REF:-docs/logs/runs/s22-c2-outcomes}
 DUR=docs/logs/runs/s$S-parity
-LOG=docs/logs/step$S-parity.txt
+LOG=docs/logs/step$S-parity${PARITY_LOG_TAG:-}.txt
 mkdir -p out $DUR
 : > $LOG
 echo "# Step-$S: in-process and worker-mode runs of the wcp datasets, PL1 and PL2" | tee -a $LOG
@@ -51,10 +55,10 @@ fi
 build_engine $LOG || exit 1
 start_stub || exit 1
 
-for PL in 1 2; do
+for PL in ${PARITY_PLS:-1 2}; do
   for DS in benign-wcp-v0 benign-wcp-v1; do
     for MODE in inprocess worker; do
-      PORT=8097; [ "$MODE" = worker ] && PORT=8098
+      PORT=${ENGINE_PORT:-8097}; [ "$MODE" = worker ] && PORT=${ENGINE_PORT_WORKER:-8098}
       NAME=$DS-$MODE-pl$PL
       start_engine s$S-$NAME $MODE $PORT $PL 2000 out/s$S-$NAME.engine.log || { echo "engine did not start for $NAME" | tee -a $LOG; continue; }
       config_proof "$NAME" $PORT $LOG

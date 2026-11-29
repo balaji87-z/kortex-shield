@@ -1186,8 +1186,9 @@ The changes:
   `403 kortex-decision=admin`.
 - The worker job carries the client address and the id; the worker gives
   both to Coraza.
-- The `mode` event and the gate's `pending-heads` overload have no request
-  and leave the new fields empty.
+- The `mode` event has no request and leaves the new fields empty. The
+  gate's `pending-heads` overload has a connection and no head: it has
+  `tx_id` and `client` only.
 
 kortex_eval is not changed (rule 5). A `502` or `403` with a marker it does
 not know is classified as before (`waf_pass`, as the same status without a

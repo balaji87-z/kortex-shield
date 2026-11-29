@@ -145,7 +145,7 @@ func buildHandler(cfg *Config) http.Handler {
 	// E68: the mode the engine starts in, and the mode of the start before
 	// it, go into the events file: a switch of the mode is a restart with
 	// another KORTEX_RULE_ENGINE, and this line is its record.
-	p.events.log("", "mode", 0, time.Now(), fmt.Sprintf(
+	p.events.log(reqRef{}, "mode", 0, time.Now(), fmt.Sprintf(
 		"rule_engine=%s blocking_paranoia=%d detection_paranoia=%d fail_mode=%s previous=%s",
 		cfg.RuleEngine, cfg.BlockingParanoia, cfg.DetectionParanoia, cfg.FailMode, previousMode(cfg.EventsFile)))
 	return p
@@ -205,23 +205,23 @@ func shadowVerdict(tx types.Transaction) (int, []string) {
 // logShadowVerdict writes the would_block event of a request that is
 // forwarded in DetectionOnly although blocking mode would have refused it
 // (E69).
-func (p *Proxy) logShadowVerdict(sampleID string, start time.Time, status int, ruleIDs []string) {
+func (p *Proxy) logShadowVerdict(rq reqRef, start time.Time, status int, ruleIDs []string) {
 	if p.cfg.RuleEngine != "DetectionOnly" || status == 0 {
 		return
 	}
-	p.events.log(sampleID, "would_block", status, start, "rules="+strings.Join(ruleIDs, ","))
+	p.events.log(rq, "would_block", status, start, "rules="+strings.Join(ruleIDs, ","))
 }
 
 func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
-	sampleID := r.Header.Get("X-Kortex-Sample-Id")
+	rq := refOfRequest(r)
 
 	if r.URL.Path == "/__kortex/config" {
-		adminConfig(p.cfg, p.fair)(w, r)
+		p.admin(w, r, rq, start, "config", adminConfig(p.cfg, p.fair))
 		return
 	}
 	if r.URL.Path == "/__kortex/stats" {
-		p.adminStats(w, r)
+		p.admin(w, r, rq, start, "stats", p.adminStats)
 		return
 	}
 
@@ -229,7 +229,7 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// decoded here, so it is refused before any inspection, whatever the
 	// rule engine mode (E33; docs/engine-design.md).
 	if r.Body != nil && r.ContentLength != 0 && encodedBody(r.Header) {
-		p.unsupportedEncoding(w, r, sampleID, start)
+		p.unsupportedEncoding(w, r, rq, start)
 		return
 	}
 
@@ -237,12 +237,13 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// answer cannot depend on the rules or on the body.
 	if p.cfg.WorkerMode && r.Body != nil && r.ContentLength != 0 && p.fair.penalised(clientKey(r, p.trustedNets)) {
 		p.refusedEarly.Add(1)
-		p.overload(w, r, sampleID, start, "client penalty after kill")
+		p.overload(w, r, rq, start, "client penalty after kill")
 		return
 	}
 
 	// engine phases
-	tx := p.waf.NewTransaction()
+	// the record's id is the Coraza transaction id (E75)
+	tx := p.waf.NewTransactionWithID(rq.txID)
 	var abandoned atomic.Bool
 	defer func() {
 		// on the timeout path the abandoned goroutine owns the transaction
@@ -264,11 +265,11 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	it := tx.ProcessRequestHeaders()
 	if p.blocked(it) {
-		p.block(w, sampleID, start, tx, it)
+		p.block(w, rq, start, tx, it)
 		return
 	}
 	if p.overBudget(start) {
-		p.timeout(w, r, sampleID, start, "time budget expired after headers")
+		p.timeout(w, r, rq, start, "time budget expired after headers")
 		return
 	}
 
@@ -295,7 +296,7 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		for {
 			n := inflight.Load()
 			if n >= cap {
-				p.overload(w, r, sampleID, start, "in-flight body-processing cap reached")
+				p.overload(w, r, rq, start, "in-flight body-processing cap reached")
 				return
 			}
 			if inflight.CompareAndSwap(n, n+1) {
@@ -317,25 +318,25 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var body []byte
 	if r.Body != nil && r.ContentLength != 0 {
 		if r.ContentLength > p.cfg.MaxBodyBytes {
-			p.limit(w, r, sampleID, start, "body-over-total-limit")
+			p.limit(w, r, rq, start, "body-over-total-limit")
 			return
 		}
 		buf, err := io.ReadAll(io.LimitReader(r.Body, p.cfg.MaxInspectedBytes+1))
 		if err != nil {
-			p.timeout(w, r, sampleID, start, "body-read-error: "+err.Error())
+			p.timeout(w, r, rq, start, "body-read-error: "+err.Error())
 			return
 		}
 		// LOG-ONLY (E40): a body that starts like a compressed stream but
 		// carries no Content-Encoding. Never changes the decision.
 		if kind := compressedMagic(buf); kind != "" {
-			p.events.log(sampleID, "would_reject", 0, start, "compressed-body-without-content-encoding:"+kind)
+			p.events.log(rq, "would_reject", 0, start, "compressed-body-without-content-encoding:"+kind)
 		}
 		if int64(len(buf)) > p.cfg.MaxInspectedBytes {
-			p.limit(w, r, sampleID, start, "body-over-inspected-limit")
+			p.limit(w, r, rq, start, "body-over-inspected-limit")
 			return
 		}
 		if int64(len(buf)) > p.cfg.MaxBodyBytes {
-			p.limit(w, r, sampleID, start, "body-over-total-limit")
+			p.limit(w, r, rq, start, "body-over-total-limit")
 			return
 		}
 		body = buf
@@ -347,11 +348,11 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				end = len(body)
 			}
 			if _, _, err := tx.WriteRequestBody(body[off:end]); err != nil {
-				p.timeout(w, r, sampleID, start, "write-body-error: "+err.Error())
+				p.timeout(w, r, rq, start, "write-body-error: "+err.Error())
 				return
 			}
 			if p.overBudget(start) {
-				p.timeout(w, r, sampleID, start, "time budget expired writing body")
+				p.timeout(w, r, rq, start, "time budget expired writing body")
 				return
 			}
 		}
@@ -362,7 +363,7 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		// slot as launched so the outer defer does not double-release:
 		// workerServe owns the release on every path.
 		procLaunched = true
-		p.workerServe(w, r, sampleID, start, body, inflight)
+		p.workerServe(w, r, rq, start, body, inflight)
 		return
 	}
 	// phase 2 runs even without a body: query-string ARGS are evaluated by
@@ -379,7 +380,7 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	remaining := time.Duration(p.cfg.EngineTimeBudgetMS)*time.Millisecond - time.Since(start)
 	var err error
 	if remaining <= 0 {
-		p.timeout(w, r, sampleID, start, "time budget expired before body processing")
+		p.timeout(w, r, rq, start, "time budget expired before body processing")
 		return
 	}
 	done := make(chan bodyProcResult, 1)
@@ -428,7 +429,7 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			} else {
 				reason += " completed_no_interruption=true"
 			}
-			p.events.log(sampleID, "abandoned-body-processing-finished", 0, start, reason)
+			p.events.log(rq, "abandoned-body-processing-finished", 0, start, reason)
 			p.abandonedRunning.Add(-1)
 			tx.Close()
 		}
@@ -439,35 +440,35 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case <-time.After(remaining):
 		abandoned.Store(true)
 		p.abandonedRunning.Add(1)
-		p.timeout(w, r, sampleID, start, "time budget expired in body processing")
+		p.timeout(w, r, rq, start, "time budget expired in body processing")
 		// the abandoned goroutine owns tx now; the handler must not touch it
 		return
 	}
 	if errors.Is(err, errInspectionPanic) {
-		p.engineFailure(w, r, body, sampleID, start, err.Error())
+		p.engineFailure(w, r, body, rq, start, err.Error())
 		return
 	}
 	if err != nil {
-		p.timeout(w, r, sampleID, start, "body-processor-error: "+err.Error())
+		p.timeout(w, r, rq, start, "body-processor-error: "+err.Error())
 		return
 	}
 	if p.blocked(it) {
-		p.block(w, sampleID, start, tx, it)
+		p.block(w, rq, start, tx, it)
 		return
 	}
 	if p.overBudget(start) {
-		p.timeout(w, r, sampleID, start, "time budget expired in body processing")
+		p.timeout(w, r, rq, start, "time budget expired in body processing")
 		return
 	}
 
 	// encoding checks: LOG-ONLY (would_reject), never blocking
-	p.logEncodingIssues(sampleID, r, body)
+	p.logEncodingIssues(rq, r, body)
 
 	if p.cfg.RuleEngine == "DetectionOnly" {
 		status, ids := shadowVerdict(tx)
-		p.logShadowVerdict(sampleID, start, status, ids)
+		p.logShadowVerdict(rq, start, status, ids)
 	}
-	p.forward(w, r, body, sampleID, start)
+	p.forward(w, r, body, rq, start)
 	tx.ProcessLogging()
 }
 
@@ -486,7 +487,7 @@ func (p *Proxy) blocked(it *types.Interruption) bool {
 	return true
 }
 
-func (p *Proxy) block(w http.ResponseWriter, sampleID string, start time.Time, tx types.Transaction, it *types.Interruption) {
+func (p *Proxy) block(w http.ResponseWriter, rq reqRef, start time.Time, tx types.Transaction, it *types.Interruption) {
 	w.Header().Set("Connection", "close")
 	// Connector-image deny rules (200002/200003/200007) interrupt with an
 	// explicit status (400); honour it like the connector does. Detection
@@ -499,7 +500,7 @@ func (p *Proxy) block(w http.ResponseWriter, sampleID string, start time.Time, t
 	ids := strings.Join(matchedIDs(tx), ",")
 	// step-19 T1 (E27): block events carry the matched rule ids so a flip
 	// round leaves a per-request trail in kortex-events.jsonl
-	p.events.log(sampleID, "block", status, start, "rules="+ids)
+	p.events.log(rq, "block", status, start, "rules="+ids)
 	fmt.Fprintf(w, "%d kortex-decision=block rules=%s\n", status, ids)
 	tx.ProcessLogging()
 }
@@ -521,8 +522,8 @@ func matchedIDs(tx types.Transaction) []string {
 	return ids
 }
 
-func (p *Proxy) limit(w http.ResponseWriter, r *http.Request, sampleID string, start time.Time, reason string) {
-	p.events.log(sampleID, "limit", 413, start, reason)
+func (p *Proxy) limit(w http.ResponseWriter, r *http.Request, rq reqRef, start time.Time, reason string) {
+	p.events.log(rq, "limit", 413, start, reason)
 	// step-18 T3 (E22): consume what is left of the body, bounded, BEFORE the
 	// response. Without this the handler returns with unread body data in the
 	// socket, the kernel answers the close with RST, and the RST discards the
@@ -550,8 +551,8 @@ func encodedBody(h http.Header) bool {
 	return false
 }
 
-func (p *Proxy) unsupportedEncoding(w http.ResponseWriter, r *http.Request, sampleID string, start time.Time) {
-	p.events.log(sampleID, "content-encoding", http.StatusUnsupportedMediaType, start,
+func (p *Proxy) unsupportedEncoding(w http.ResponseWriter, r *http.Request, rq reqRef, start time.Time) {
+	p.events.log(rq, "content-encoding", http.StatusUnsupportedMediaType, start,
 		"body with a Content-Encoding other than identity is not inspected and not forwarded")
 	// same mid-stream hazard as limit(): the client may still be sending
 	p.drainRequestBody(r)
@@ -588,9 +589,9 @@ func (p *Proxy) drainRequestBody(r *http.Request) {
 	}
 }
 
-func (p *Proxy) overload(w http.ResponseWriter, r *http.Request, sampleID string, start time.Time, reason string) {
+func (p *Proxy) overload(w http.ResponseWriter, r *http.Request, rq reqRef, start time.Time, reason string) {
 	p.overloads.Add(1)
-	p.events.log(sampleID, "overload", 503, start, reason)
+	p.events.log(rq, "overload", 503, start, reason)
 	// same mid-stream hazard as limit(): the cap can be hit while the client
 	// is still sending the body (step-18 T3)
 	p.drainRequestBody(r)
@@ -602,8 +603,8 @@ func (p *Proxy) overload(w http.ResponseWriter, r *http.Request, sampleID string
 	}
 }
 
-func (p *Proxy) timeout(w http.ResponseWriter, r *http.Request, sampleID string, start time.Time, reason string) {
-	p.events.log(sampleID, "timeout", 503, start, reason)
+func (p *Proxy) timeout(w http.ResponseWriter, r *http.Request, rq reqRef, start time.Time, reason string) {
+	p.events.log(rq, "timeout", 503, start, reason)
 	// same mid-stream hazard as limit() for the paths that fire before the
 	// body was fully read (body-over-total, read-error); harmless when the
 	// body is already consumed (step-18 T3)
@@ -616,11 +617,11 @@ func (p *Proxy) timeout(w http.ResponseWriter, r *http.Request, sampleID string,
 	}
 }
 
-func (p *Proxy) forward(w http.ResponseWriter, r *http.Request, body []byte, sampleID string, start time.Time) {
+func (p *Proxy) forward(w http.ResponseWriter, r *http.Request, body []byte, rq reqRef, start time.Time) {
 	// step-19 T1 (E27): pass events record that the engine evaluated and
 	// chose to forward (a silent error cannot look like a pass)
-	p.events.log(sampleID, "pass", 0, start, "forwarding")
-	p.send(w, r, body)
+	p.events.log(rq, "pass", 0, start, "forwarding")
+	p.send(w, r, body, rq, start)
 }
 
 // errInspectionPanic marks a panic recovered in in-process inspection.
@@ -632,13 +633,13 @@ var errInspectionPanic = errors.New("panic in inspection")
 // closed: 503 kortex-decision=engine-failure. Fail mode open: the request is
 // forwarded uninspected, with a fail_open event and no pass event, because
 // no rule judged it.
-func (p *Proxy) engineFailure(w http.ResponseWriter, r *http.Request, body []byte, sampleID string, start time.Time, reason string) {
+func (p *Proxy) engineFailure(w http.ResponseWriter, r *http.Request, body []byte, rq reqRef, start time.Time, reason string) {
 	if p.cfg.FailMode == "open" {
-		p.events.log(sampleID, "fail_open", 0, start, reason+"; forwarded uninspected")
-		p.send(w, r, body)
+		p.events.log(rq, "fail_open", 0, start, reason+"; forwarded uninspected")
+		p.send(w, r, body, rq, start)
 		return
 	}
-	p.events.log(sampleID, "engine-failure", http.StatusServiceUnavailable, start, reason)
+	p.events.log(rq, "engine-failure", http.StatusServiceUnavailable, start, reason)
 	p.drainRequestBody(r)
 	const answer = "503 kortex-decision=engine-failure\n"
 	w.Header().Set("Connection", "close")
@@ -647,11 +648,24 @@ func (p *Proxy) engineFailure(w http.ResponseWriter, r *http.Request, body []byt
 	fmt.Fprint(w, answer)
 }
 
+// backendError answers a request the engine decided to forward and could
+// not: 502 with its own marker and a backend-error event. The decision of
+// the request stays the pass (or fail_open) already recorded (E74).
+func (p *Proxy) backendError(w http.ResponseWriter, rq reqRef, start time.Time, reason string) {
+	p.events.log(rq, "backend-error", http.StatusBadGateway, start, reason)
+	const answer = "502 kortex-decision=backend-error\n"
+	w.Header().Set("Connection", "close")
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Header().Set("Content-Length", strconv.Itoa(len(answer)))
+	w.WriteHeader(http.StatusBadGateway)
+	fmt.Fprint(w, answer)
+}
+
 // send forwards the request to the backend and copies the answer back.
-func (p *Proxy) send(w http.ResponseWriter, r *http.Request, body []byte) {
+func (p *Proxy) send(w http.ResponseWriter, r *http.Request, body []byte, rq reqRef, start time.Time) {
 	out, err := http.NewRequest(r.Method, p.cfg.BackendURL+r.URL.RequestURI(), bytes.NewReader(body))
 	if err != nil {
-		http.Error(w, "bad upstream request", http.StatusBadGateway)
+		p.backendError(w, rq, start, "bad-upstream-request")
 		return
 	}
 	// E64: the backend gets the path and query the rules were given. When
@@ -675,7 +689,7 @@ func (p *Proxy) send(w http.ResponseWriter, r *http.Request, body []byte) {
 	}
 	resp, err := p.client.Do(out)
 	if err != nil {
-		http.Error(w, "backend unreachable", http.StatusBadGateway)
+		p.backendError(w, rq, start, "unreachable")
 		return
 	}
 	defer resp.Body.Close()
@@ -713,7 +727,7 @@ func compressedMagic(b []byte) string {
 // logEncodingIssues records would_reject events for invalid percent sequences
 // and overlong UTF-8 in the query and (urlencoded) body. LOG-ONLY by design:
 // these never block, they only record what a stricter parser would reject.
-func (p *Proxy) logEncodingIssues(sampleID string, r *http.Request, body []byte) {
+func (p *Proxy) logEncodingIssues(rq reqRef, r *http.Request, body []byte) {
 	start := time.Now()
 	var reasons []string
 	if hasInvalidPercent(r.URL.RawQuery) {
@@ -731,7 +745,7 @@ func (p *Proxy) logEncodingIssues(sampleID string, r *http.Request, body []byte)
 		}
 	}
 	for _, reason := range reasons {
-		p.events.log(sampleID, "would_reject", 0, start, reason)
+		p.events.log(rq, "would_reject", 0, start, reason)
 	}
 }
 
