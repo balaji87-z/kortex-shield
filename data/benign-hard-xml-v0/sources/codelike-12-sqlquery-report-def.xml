@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<report name="overdue" datasource="billing">
+  <query id="q1" sql="select c.name, sum(i.total) as owed from customer c join invoice i on i.customer_id = c.id where i.due &lt; current_date group by c.name having sum(i.total) &gt; 100"/>
+  <column field="name" label="Customer"/>
+  <column field="owed" label="Owed" format="#,##0.00"/>
+</report>

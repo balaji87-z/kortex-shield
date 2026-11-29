@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<div xmlns="http://www.w3.org/1999/xhtml" style="background: url('https://cdn.example.org/img/paper.png') no-repeat; width: calc(100% - 2em); font-family: 'Source Serif', serif;">
+  <p style="color: rgb(31, 41, 55); margin: 0 auto; transform: rotate(-1deg)">Draft</p>
+  <span style="display:none">internal note</span>
+</div>

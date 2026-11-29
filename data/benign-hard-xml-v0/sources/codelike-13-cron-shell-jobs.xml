@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jobs>
+  <job name="rotate-logs" schedule="0 3 * * *" command="find /var/log/app -name '*.log' -mtime +14 -exec gzip {} \;"/>
+  <job name="backup" schedule="30 2 * * 0" command="pg_dump billing | gzip &gt; /backup/billing-$(date +%F).sql.gz"/>
+  <job name="cleanup" schedule="*/15 * * * *" command="rm -f /tmp/app-cache/*.tmp; echo cleaned"/>
+</jobs>

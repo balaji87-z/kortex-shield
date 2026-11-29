@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bom xmlns="http://cyclonedx.org/schema/bom/1.5" serialNumber="urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79" version="1">
+  <components>
+    <component type="library" bom-ref="pkg:npm/left-pad@1.3.0">
+      <name>left-pad</name>
+      <version>1.3.0</version>
+      <hashes><hash alg="SHA-256">5c4a1d3e9d7f0c0a3bb0b4e9a1f2d3c4b5a69788796a5b4c3d2e1f0a9b8c7d6e</hash></hashes>
+      <purl>pkg:npm/left-pad@1.3.0</purl>
+    </component>
+  </components>
+</bom>

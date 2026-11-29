@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ord="http://example.org/orders">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <ord:GetOrder soapenv:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
+      <ord:orderId type="xsd:int">48213</ord:orderId>
+      <ord:customer ref="C-1007" region="eu-west"/>
+    </ord:GetOrder>
+  </soapenv:Body>
+</soapenv:Envelope>

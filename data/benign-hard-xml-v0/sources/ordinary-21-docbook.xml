@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" version="5.0" xml:id="install-guide" xml:lang="en">
+  <title>Installation guide</title>
+  <section xml:id="requirements" role="prerequisites">
+    <title>Requirements</title>
+    <para>See the <link xlink:href="https://docs.example.org/hardware">hardware list</link> first.</para>
+    <itemizedlist spacing="compact" mark="bullet">
+      <listitem><para>4 GB of memory</para></listitem>
+      <listitem><para>A 64-bit processor</para></listitem>
+    </itemizedlist>
+  </section>
+</article>

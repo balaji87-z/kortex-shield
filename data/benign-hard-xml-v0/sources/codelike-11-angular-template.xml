@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xmlns="http://www.w3.org/1999/xhtml" class="orders">
+  <article data-ng-repeat="order in orders | filter: {status: 'open'} | orderBy: '-created'" data-ng-class="{late: order.due &lt; now}">
+    <h3 data-ng-bind="order.customer.name || 'Unknown'"></h3>
+    <button data-ng-click="select(order); $event.stopPropagation()" data-ng-disabled="!order.items.length">Open</button>
+  </article>
+</section>

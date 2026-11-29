@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rewrite>
+  <rule name="strip-php" match="^/(.*)\.php(\?.*)?$" target="/$1$2" flags="R=301,L"/>
+  <rule name="admin-only" match="^/admin/.*" condition="%{REMOTE_ADDR} !^10\.0\." target="-" flags="F"/>
+  <rule name="canonical-host" match="^(.*)$" condition="%{HTTP_HOST} ^example\.org$ [NC]" target="https://www.example.org$1" flags="R=301"/>
+</rewrite>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<entry xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+  <title type="text">Release notes for version 4.2</title>
+  <link rel="alternate" type="text/html" href="https://blog.example.org/2026/11/release-4-2"/>
+  <link rel="edit" href="https://blog.example.org/api/entries/9917"/>
+  <id>urn:uuid:1225c695-cfb8-4ebb-aaaa-80da344efa6a</id>
+  <updated>2026-11-28T08:30:02Z</updated>
+  <author><name>Platform team</name></author>
+  <category term="release" scheme="https://blog.example.org/tags" label="Releases"/>
+  <content type="text">Faster search, a new export format and fixes for the calendar view.</content>
+</entry>

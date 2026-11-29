@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="x equals minus b plus or minus root over two a">
+  <mi>x</mi><mo>=</mo>
+  <mfrac linethickness="1">
+    <mrow><mo form="prefix">-</mo><mi>b</mi><mo>&#177;</mo><msqrt><msup><mi>b</mi><mn>2</mn></msup><mo>-</mo><mn>4</mn><mi>a</mi><mi>c</mi></msqrt></mrow>
+    <mrow><mn>2</mn><mi mathvariant="italic">a</mi></mrow>
+  </mfrac>
+</math>

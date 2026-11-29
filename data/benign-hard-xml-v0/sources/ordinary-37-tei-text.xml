@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:lang="en">
+  <teiHeader><fileDesc><titleStmt><title type="main">Letters, 1848</title></titleStmt><publicationStmt><p>Unpublished</p></publicationStmt><sourceDesc><p>Private archive</p></sourceDesc></fileDesc></teiHeader>
+  <text>
+    <body>
+      <div type="letter" n="12" xml:id="letter-12">
+        <opener><dateline><date when="1848-03-18">18 March 1848</date></dateline></opener>
+        <p rend="indent">The roads are open again and <persName ref="#p-042">my brother</persName> arrived on Tuesday.</p>
+      </div>
+    </body>
+  </text>
+</TEI>

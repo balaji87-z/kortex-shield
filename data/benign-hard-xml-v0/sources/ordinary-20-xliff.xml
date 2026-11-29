@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="messages.properties" source-language="en" target-language="de" datatype="plaintext">
+    <body>
+      <trans-unit id="greeting" resname="greeting" approved="yes">
+        <source>Welcome back, {0}</source>
+        <target state="translated">Willkommen zur&#252;ck, {0}</target>
+      </trans-unit>
+      <trans-unit id="logout" resname="logout" approved="no">
+        <source>Sign out</source>
+        <target state="needs-review-translation">Abmelden</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

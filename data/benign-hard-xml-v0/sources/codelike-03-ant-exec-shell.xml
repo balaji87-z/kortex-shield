@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="deploy" default="publish" basedir=".">
+  <target name="publish">
+    <exec executable="/bin/sh" failonerror="true">
+      <arg value="-c"/>
+      <arg value="tar czf dist/site.tgz -C build . &amp;&amp; ls -la dist | tail -n 5"/>
+    </exec>
+    <exec executable="cmd.exe" osfamily="windows"><arg line="/c dir build &amp; echo done"/></exec>
+  </target>
+</project>

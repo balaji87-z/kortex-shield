@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extract source="catalog.xml">
+  <field name="cheap" xpath="//book[price &lt; 10 or @sale='yes']/title/text()"/>
+  <field name="authors" xpath="distinct-values(//author[not(. = preceding::author)])"/>
+  <field name="first" xpath="(//chapter)[1]/@id | //appendix[last()]/@id"/>
+</extract>

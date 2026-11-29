@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ul xmlns="http://www.w3.org/1999/xhtml" class="menu">
+  <li><a href="javascript:void(0)" class="toggle" data-target="#filters">Filters</a></li>
+  <li><a href="#top" title="Back to top">Top</a></li>
+  <li><a href="/help/contact?subject=Access%20request&amp;return=%2Forders">Ask for access</a></li>
+</ul>

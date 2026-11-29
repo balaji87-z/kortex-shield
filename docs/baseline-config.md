@@ -817,3 +817,29 @@ With the proxy layer aligned (client_max_body_size 0 on both engines):
 - Expected effect on the dataset runs: none on status or rule ids. The
   events file gets one more line per start, and in `DetectionOnly` one
   more per request that would have been blocked.
+
+## Step-29: XML attribute inspection measured on datasets, and two XML datasets (documented BEFORE the runs, rules 17, 22)
+
+- What is run: the engine of step 28 (b77adb3) with
+  `KORTEX_XML_ATTR_INSPECT=on` set in the environment of the run, on every
+  dataset, next to the runs with it off. The setting is that of step 27
+  (CRS `tx.crs_xml_attr_inspect=1`, rendered as `SecAction id:900510`);
+  nothing else differs. Each run's `/__kortex/config` output shows
+  `xml_attr_inspect`.
+- Why: acceptance A3's one failing case is a payload in an XML attribute
+  value; the switch closes it, and its cost on benign traffic was not
+  measured (reports/step-27.md, question 1).
+- New datasets, plan in docs/plan-step29-a3-a4.md, written before they are
+  built: `data/attacks-xmlattr-v0` (the 40 payloads of attacks-ct-v0 in an
+  attribute value and in element text) and `data/benign-hard-xml-v0` (56
+  hand-written XML documents with attributes). Both are sent as `POST /`
+  with `application/xml`, `text/xml` or `application/soap+xml`, the three
+  types for which rule 200000 of the engine's configuration (mirrored
+  from the connector image's coraza.conf) selects the XML body processor.
+- The default of the switch changes only if the criterion written in the
+  plan holds; if it does, the change is recorded in a section below this
+  one before the code changes.
+- Reference: the CRS advisory and rules-file comment cited under step 27;
+  `engine/crs/owasp-crs/rules/REQUEST-901-INITIALIZATION.conf`, rules
+  901180 and 901181.
+

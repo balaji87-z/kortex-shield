@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<D:propertyupdate xmlns:D="DAV:" xmlns:Z="http://example.org/ns/archive">
+  <D:set>
+    <D:prop>
+      <Z:Authors lang="en">
+        <Z:Author order="1">Jim Whitehead</Z:Author>
+        <Z:Author order="2">Roy Fielding</Z:Author>
+      </Z:Authors>
+    </D:prop>
+  </D:set>
+  <D:remove><D:prop><Z:Copyright-Owner/></D:prop></D:remove>
+</D:propertyupdate>

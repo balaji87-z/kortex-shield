@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<invoice number="2026-004417" issued="2026-11-27" due="2026-12-27" currency="EUR">
+  <seller vat="DE811234567">Nordlicht Werkzeuge GmbH</seller>
+  <buyer customer="C-20931">Atelier Lumen</buyer>
+  <lines>
+    <line sku="HX-220" quantity="4" unit="pcs" unitPrice="12.50" taxRate="19">Hex key set</line>
+    <line sku="GL-015" quantity="2" unit="pair" unitPrice="7.90" taxRate="19">Work gloves</line>
+  </lines>
+  <total net="65.80" tax="12.50" gross="78.30"/>
+</invoice>

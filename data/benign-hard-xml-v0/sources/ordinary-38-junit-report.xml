@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.example.billing.InvoiceTest" tests="3" failures="1" errors="0" skipped="0" time="0.412" timestamp="2026-11-28T07:55:10" hostname="ci-runner-07">
+  <testcase name="totalIsSumOfLines" classname="org.example.billing.InvoiceTest" time="0.021"/>
+  <testcase name="roundsHalfUp" classname="org.example.billing.InvoiceTest" time="0.004">
+    <failure message="expected 10.35 but was 10.34" type="org.opentest4j.AssertionFailedError">at InvoiceTest.roundsHalfUp(InvoiceTest.java:58)</failure>
+  </testcase>
+  <testcase name="rejectsNegativeQuantity" classname="org.example.billing.InvoiceTest" time="0.002"/>
+</testsuite>

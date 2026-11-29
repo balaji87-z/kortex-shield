@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<methodCall version="1.0">
+  <methodName>blog.getRecentPosts</methodName>
+  <params>
+    <param name="blogId"><value><int>12</int></value></param>
+    <param name="count"><value><int>10</int></value></param>
+  </params>
+</methodCall>

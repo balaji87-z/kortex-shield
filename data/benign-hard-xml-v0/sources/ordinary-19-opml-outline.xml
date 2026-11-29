@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head><title>Subscriptions</title><dateCreated>Sat, 28 Nov 2026 08:00:00 GMT</dateCreated></head>
+  <body>
+    <outline text="Engineering" title="Engineering">
+      <outline type="rss" text="Go blog" title="Go blog" xmlUrl="https://go.dev/blog/feed.atom" htmlUrl="https://go.dev/blog/"/>
+      <outline type="rss" text="LWN" title="LWN" xmlUrl="https://lwn.net/headlines/rss" htmlUrl="https://lwn.net/"/>
+    </outline>
+  </body>
+</opml>

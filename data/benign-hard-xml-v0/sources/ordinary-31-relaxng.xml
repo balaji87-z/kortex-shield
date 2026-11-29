@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<grammar xmlns="http://relaxng.org/ns/structure/1.0" datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes">
+  <start>
+    <element name="addressBook">
+      <zeroOrMore>
+        <element name="card">
+          <attribute name="id"><data type="ID"/></attribute>
+          <element name="name"><text/></element>
+          <element name="email"><data type="string"/></element>
+        </element>
+      </zeroOrMore>
+    </element>
+  </start>
+</grammar>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>City library news</title>
+    <link>https://library.example.org/news</link>
+    <description>Opening hours, events and new arrivals</description>
+    <item>
+      <title>Reading room closed on Monday</title>
+      <link>https://library.example.org/news/reading-room</link>
+      <guid isPermaLink="false">news-2026-311</guid>
+      <enclosure url="https://library.example.org/media/plan.pdf" length="248113" type="application/pdf"/>
+      <dc:creator>Front desk</dc:creator>
+    </item>
+  </channel>
+</rss>

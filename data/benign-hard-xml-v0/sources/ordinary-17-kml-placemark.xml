@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document id="doc-harbour">
+    <Style id="pin-blue"><IconStyle><scale>1.1</scale><Icon><href>https://maps.example.org/icons/pin-blue.png</href></Icon></IconStyle></Style>
+    <Placemark id="pm-1" targetId="harbour">
+      <name>Old harbour</name>
+      <styleUrl>#pin-blue</styleUrl>
+      <Point><coordinates>9.9872,53.5461,0</coordinates></Point>
+    </Placemark>
+  </Document>
+</kml>

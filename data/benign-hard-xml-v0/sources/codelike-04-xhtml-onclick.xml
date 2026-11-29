@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<div xmlns="http://www.w3.org/1999/xhtml" class="toolbar">
+  <button type="button" id="save" onclick="saveDraft(); return false;">Save draft</button>
+  <button type="button" id="help" onclick="window.open('/help/editor', 'help')">Help</button>
+  <input type="text" name="title" onchange="markDirty(this)" value="Untitled"/>
+</div>

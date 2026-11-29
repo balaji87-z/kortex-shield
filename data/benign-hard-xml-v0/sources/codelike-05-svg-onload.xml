@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="80" viewBox="0 0 200 80" onload="initChart(evt)">
+  <rect id="bar" x="10" y="10" width="60" height="60" fill="#4b5563" onmouseover="highlight(this)" onmouseout="reset(this)"/>
+  <text x="90" y="45" font-size="12">Hover the bar</text>
+</svg>

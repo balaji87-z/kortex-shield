@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<div xmlns="http://www.w3.org/1999/xhtml" class="note" id="note-17" lang="en">
+  <h2 class="note-title">Meeting notes</h2>
+  <p>Agenda for <a href="https://wiki.example.org/team/weekly" title="Weekly page" rel="noopener">the weekly</a>.</p>
+  <ul class="tasks">
+    <li data-owner="ana" data-done="false">Order the new badges</li>
+    <li data-owner="li" data-done="true">Book room 4.12</li>
+  </ul>
+  <img src="https://wiki.example.org/img/plan.png" alt="Floor plan" width="320" height="200"/>
+</div>

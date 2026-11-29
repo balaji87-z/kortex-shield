@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workspace version="3">
+  <include file="../shared/common-settings.xml"/>
+  <include file="../../templates/base/layout.xml" optional="true"/>
+  <output dir="..\..\build\reports" clean="true"/>
+  <keystore path="/etc/app/keys/server.p12" type="PKCS12"/>
+</workspace>

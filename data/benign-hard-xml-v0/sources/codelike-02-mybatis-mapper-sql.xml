@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mapper namespace="org.example.billing.InvoiceMapper">
+  <select id="findOpen" resultType="Invoice" statement="SELECT id, total FROM invoice WHERE status = 'open' AND due &lt; now() ORDER BY due">
+    <bind name="pattern" value="'%' + customer + '%'"/>
+  </select>
+  <delete id="purge" statement="DELETE FROM invoice_draft WHERE created &lt; now() - interval '30 days'"/>
+</mapper>
