@@ -5,11 +5,13 @@
 # to "localhost", effective config per run in the log (rule 29). Raw audit
 # logs stay under out/; durable files per run under docs/logs/runs/ (rule 42).
 #
-# Usage: [STUB_PORT=13004] run_step29_xml.sh reach|datasets
+# Usage: [STUB_PORT=13004] run_step29_xml.sh reach|datasets|quarantined
 #   reach     BEFORE the freeze: every candidate once, engine in-process,
 #             DetectionOnly, PL1, XML attribute inspection on
 #   datasets  frozen manifests, blocking, PL1 and PL2, in-process and worker,
 #             once per value of S29_XML_SWITCHES
+#   quarantined  DIAGNOSTIC: the candidates the reach check quarantined,
+#             in blocking mode at PL1
 # Env:
 #   S29_XML_SWITCHES  values of KORTEX_XML_ATTR_INSPECT to run, default
 #                     "off on"; "default" leaves the variable unset
@@ -120,5 +122,38 @@ datasets)
   echo "== load at end: $(uptime | sed 's/.*load/load/')" | tee -a $LOG
   echo "S29-XML-DATASETS-DONE" | tee -a $LOG
   ;;
-*) echo "usage: run_step29_xml.sh reach|datasets"; exit 2 ;;
+quarantined)
+  # DIAGNOSTIC (rule 34): what blocking mode answers to the candidates the
+  # reach check quarantined. The manifest of the run is written under out/.
+  LOG=docs/logs/step29-xml-quarantined-DIAGNOSTIC.txt; DUR=docs/logs/runs/s29-xml-quarantined-DIAGNOSTIC; mkdir -p out $DUR; : > $LOG
+  echo "# Step-29 DIAGNOSTIC: the quarantined candidates of benign-hard-xml-v0 in blocking mode, PL1, in-process and worker, KORTEX_XML_ATTR_INSPECT=off" | tee -a $LOG
+  head_lines
+  DS=benign-hard-xml-v0
+  $PY - data/$DS out/s29-xml-quarantined.manifest.jsonl <<'PYEOF' | tee -a $LOG
+import json, sys
+d, out = sys.argv[1], sys.argv[2]
+ids = [json.loads(l)["id"] for l in open(f"{d}/quarantine.jsonl") if l.strip()]
+rows = [l for l in open(f"{d}/candidates.jsonl") if l.strip() and json.loads(l)["id"] in ids]
+open(out, "w").write("".join(rows))
+print(f"== {len(rows)} quarantined candidates: {', '.join(ids)}")
+PYEOF
+  free_stub_port
+  build_engine $LOG || exit 1
+  start_stub || exit 1
+  set_switch off
+  for MODE in inprocess worker; do
+    one_run $DS-quarantined-$MODE-pl1 $MODE 1 out/s29-xml-quarantined.manifest.jsonl blocking
+    $PY - $DUR/$DS-quarantined-$MODE-pl1 <<'PYEOF' | tee -a $LOG
+import json, sys
+d = sys.argv[1]
+resp = {json.loads(l)["id"]: json.loads(l) for l in open(f"{d}/responses.jsonl")}
+for l in open(f"{d}/outcomes.jsonl"):
+    r = json.loads(l)
+    print(f"   {r['id']}: status {r['status']}, engine decision {resp[r['id']].get('engine_decision')}, outcome {r['outcome']}, rule ids {[x for x in r['rule_ids'] if x.startswith('2')]}")
+PYEOF
+  done
+  stop_stub
+  echo "S29-XML-QUARANTINED-DONE" | tee -a $LOG
+  ;;
+*) echo "usage: run_step29_xml.sh reach|datasets|quarantined"; exit 2 ;;
 esac

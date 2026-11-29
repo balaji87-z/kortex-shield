@@ -1,0 +1,26 @@
+# Step-29: reach check of the candidates of attacks-xmlattr-v0 and benign-hard-xml-v0 (before the freeze): engine in-process, DetectionOnly, PL1, KORTEX_XML_ATTR_INSPECT=on
+== 2026-11-29T04:15:50Z, macOS 27.0 Darwin 27.0.0 arm64, go version go1.27.4 darwin/arm64, Python 3.15.2, load at start: load averages: 4.09 4.52 4.39
+== git bc8d455b3d7d65c40aeab99a3d6c81845951d83e, tracked paths changed under engine/: 0
+== coraza module of engine/: github.com/corazawaf/coraza/v3 v3.8.1 => ./third_party/coraza-v3.8.1-kortex
+== candidates data/attacks-xmlattr-v0/candidates.jsonl sha256 3dcc81093a403e2a4f43d256d576d667672948a928fe6c8c8180716c252ded3c, 80 requests
+== candidates data/benign-hard-xml-v0/candidates.jsonl sha256 386a75281d37a240e01731403f4b9bf2dad5218e4dbaed3acc7113013e0d7f18, 56 requests
+== engine binary sha256 d6c92ec8d9a85c89b18bf1e2ab3ae6134f2e794caa17f4600450975c522bed76 built from bc8d455b3d7d65c40aeab99a3d6c81845951d83e with go version go1.27.4 darwin/arm64
+== attacks-xmlattr-v0-reach-detection-pl1 rule29 2026-11-29T04:15:52Z load: load averages: 4.00 4.49 4.38: {"backend_url":"http://127.0.0.1:13004","rule_engine":"DetectionOnly","blocking_paranoia":1,"detection_paranoia":1,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8097","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-attacks-xmlattr-v0-reach-detection-pl1.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-attacks-xmlattr-v0-reach-detection-pl1.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":false,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":true,"fail_mode":"closed","test_fault":false}
+== attacks-xmlattr-v0-reach-detection-pl1 stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":0,"busy":0,"spares":0,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== attacks-xmlattr-v0-reach-detection-pl1 kortex_eval.crs_audit and kortex_eval.outcome (detection) output:
+crs_audit: 72 audit entr(ies) -> out/s29-xml-attacks-xmlattr-v0-reach-detection-pl1/audit.jsonl
+waf_pass: 8
+waf_would_block: 72
+docs/logs/runs/s29-xml-reach/attacks-xmlattr-v0-reach-detection-pl1/audit.index.jsonl: 72 records, 72 with a body, 11844 body bytes in the source
+== attacks-xmlattr-v0-reach-detection-pl1 events: 154 events {'mode': 1, 'pass': 81, 'would_block': 72}; compressed-body events 0 {}; framing events 0 {}; kept 73
+== reach outcomes: {'waf_pass': 8, 'waf_would_block': 72}; with a body-parse rule (200002, 200003, 200007): 0; statuses {200: 80}
+== benign-hard-xml-v0-reach-detection-pl1 rule29 2026-11-29T04:15:54Z load: load averages: 4.00 4.49 4.38: {"backend_url":"http://127.0.0.1:13004","rule_engine":"DetectionOnly","blocking_paranoia":1,"detection_paranoia":1,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8097","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-hard-xml-v0-reach-detection-pl1.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-hard-xml-v0-reach-detection-pl1.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":false,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":true,"fail_mode":"closed","test_fault":false}
+== benign-hard-xml-v0-reach-detection-pl1 stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":0,"busy":0,"spares":0,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== benign-hard-xml-v0-reach-detection-pl1 kortex_eval.crs_audit and kortex_eval.outcome (detection) output:
+crs_audit: 22 audit entr(ies) -> out/s29-xml-benign-hard-xml-v0-reach-detection-pl1/audit.jsonl
+waf_pass: 37
+waf_would_block: 19
+docs/logs/runs/s29-xml-reach/benign-hard-xml-v0-reach-detection-pl1/audit.index.jsonl: 22 records, 22 with a body, 10086 body bytes in the source
+== benign-hard-xml-v0-reach-detection-pl1 events: 80 events {'mode': 1, 'pass': 57, 'would_block': 22}; compressed-body events 0 {}; framing events 0 {}; kept 23
+== reach outcomes: {'waf_pass': 37, 'waf_would_block': 19}; with a body-parse rule (200002, 200003, 200007): 3; statuses {200: 56}
+S29-XML-REACH-DONE
