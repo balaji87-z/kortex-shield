@@ -89,6 +89,12 @@ def events_by_decision(run_dir):
     return count_events(path)[0]
 
 
+# What the durable copy of an event may hold. Since step 29 an event also
+# names its request (client, method, host, path); request targets of the
+# test suite are not committed (rule 51), so those fields are left out.
+DURABLE_EVENT_FIELDS = ("ts", "sample_id", "decision", "status", "elapsed_ms", "reason", "tx_id")
+
+
 def count_events(path):
     counts = collections.Counter()
     kept = []
@@ -100,12 +106,12 @@ def count_events(path):
                 ev = json.loads(line)
             except ValueError:
                 counts["unparsed"] += 1
-                kept.append(line)
+                kept.append(json.dumps({"unparsed": True, "bytes": len(line.encode("utf-8"))}))
                 continue
             decision = str(ev.get("decision"))
             counts[decision] += 1
             if decision != "pass":
-                kept.append(line)
+                kept.append(json.dumps({k: ev[k] for k in DURABLE_EVENT_FIELDS if k in ev}))
     return counts, kept
 
 

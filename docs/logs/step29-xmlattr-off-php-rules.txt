@@ -1,0 +1,50 @@
+# step-29 A3: which rules look at XML attribute values while KORTEX_XML_ATTR_INSPECT is off (tx.crs_xml_attr_inspect=0)
+# 2026-11-29T04:55:01Z git 18b0d59bf6877dbbec2fd28faff7c81961e7b8cb; CRS 4.25.2 (ver:'OWASP_CRS/4.25.2' in the rule files); the audit logs are those of the runs of docs/logs/step29-xml.txt (switch off, in-process, PL1), under out/ (gitignored)
+
+== 1. rule ids and variables of the matches inside attribute values, switch off (payload text replaced by <payload>)
+# command, with <audit log> the file named on each $ line:
+#   grep -o 'id \\"9[0-9]*\\"\] [^d]*\[msg[^]]*\] \[data \\"Matched Data: .\{0,200\} found within [A-Z_]*:[^:]*' <audit log> | grep 'REQUEST_XML://@' | sed 's/Matched Data: .* found within/Matched Data: <payload> found within/; s/\\"/"/g; s/\[rev ""\] //' | sort | uniq -c
+$ <audit log> = out/s22-s29-attacks-xmlattr-v0-inprocess-pl1-xmlattr-off.audit.log
+   1 id "933100"] [msg "PHP Injection Attack: PHP Open Tag Found"] [data "Matched Data: <payload> found within REQUEST_XML://@*
+   1 id "933130"] [msg "PHP Injection Attack: Variables Found"] [data "Matched Data: <payload> found within REQUEST_XML://@*
+   3 id "933160"] [msg "PHP Injection Attack: High-Risk PHP Function Call Found"] [data "Matched Data: <payload> found within REQUEST_XML://@*
+$ <audit log> = out/s22-s29-benign-hard-xml-v0-inprocess-pl1-xmlattr-off.audit.log
+   2 id "933135"] [msg "PHP Injection Attack: Variable Access Found"] [data "Matched Data: <payload> found within REQUEST_XML://@*
+
+== 2. rule 901181 removes the attribute target by these tags when the switch is off
+$ sed -n 327,342p engine/crs/owasp-crs/rules/REQUEST-901-INITIALIZATION.conf
+SecRule TX:crs_xml_attr_inspect "@eq 0" \
+    "id:901181,\
+    phase:2,\
+    pass,\
+    nolog,\
+    tag:'OWASP_CRS',\
+    ctl:ruleRemoveTargetByTag=attack-protocol;XML://@*,\
+    ctl:ruleRemoveTargetByTag=attack-lfi;XML://@*,\
+    ctl:ruleRemoveTargetByTag=attack-rfi;XML://@*,\
+    ctl:ruleRemoveTargetByTag=attack-rce;XML://@*,\
+    ctl:ruleRemoveTargetByTag=attack-php;XML://@*,\
+    ctl:ruleRemoveTargetByTag=attack-generic;XML://@*,\
+    ctl:ruleRemoveTargetByTag=attack-xss;XML://@*,\
+    ctl:ruleRemoveTargetByTag=attack-sqli;XML://@*,\
+    ctl:ruleRemoveTargetByTag=attack-fixation;XML://@*,\
+    ver:'OWASP_CRS/4.25.2'"
+
+== 3. the attack tags the rule files carry (count of rules per tag)
+REQUEST-920-PROTOCOL-ENFORCEMENT.conf:  59 tag:'attack-protocol';
+REQUEST-921-PROTOCOL-ATTACK.conf:  17 tag:'attack-protocol';
+REQUEST-922-MULTIPART-ATTACK.conf:  1 tag:'attack-deprecated-header'; 7 tag:'attack-multipart-header'; 1 tag:'attack-protocol';
+REQUEST-930-APPLICATION-ATTACK-LFI.conf:  6 tag:'attack-lfi';
+REQUEST-931-APPLICATION-ATTACK-RFI.conf:  5 tag:'attack-rfi';
+REQUEST-932-APPLICATION-ATTACK-RCE.conf:  47 tag:'attack-rce';
+REQUEST-933-APPLICATION-ATTACK-PHP.conf:  21 tag:'attack-injection-php';
+REQUEST-934-APPLICATION-ATTACK-GENERIC.conf:  7 tag:'attack-injection-generic'; 6 tag:'attack-rce'; 4 tag:'attack-ssrf'; 1 tag:'attack-ssti';
+REQUEST-941-APPLICATION-ATTACK-XSS.conf:  33 tag:'attack-xss';
+REQUEST-942-APPLICATION-ATTACK-SQLI.conf:  60 tag:'attack-sqli';
+REQUEST-943-APPLICATION-ATTACK-SESSION-FIXATION.conf:  3 tag:'attack-fixation';
+REQUEST-944-APPLICATION-ATTACK-JAVA.conf:  1 tag:'attack-injection-java'; 13 tag:'attack-rce';
+REQUEST-949-BLOCKING-EVALUATION.conf: 
+
+== 4. rules of the two files whose tag is not in the list of 901181 and whose targets include XML://@*
+REQUEST-933-APPLICATION-ATTACK-PHP.conf: SecRule lines with XML://@*: 18
+REQUEST-934-APPLICATION-ATTACK-GENERIC.conf: SecRule lines with XML://@*: 11

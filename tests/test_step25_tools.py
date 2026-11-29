@@ -187,3 +187,23 @@ def test_groups_puts_every_failed_test_in_exactly_one_group(tmp_path, capsys):
     assert "failed by the reference too: 1: 920100-5" in out
     assert "UNEXPLAINED: 1: 933100-9" in out
     assert "sum of the groups: 6" in out
+
+
+def test_compact_keeps_no_field_that_names_the_request(tmp_path):
+    # since step 29 an event carries method, host and path of the request; the
+    # durable copy of a CRS-suite run must not hold request targets (rule 51)
+    fs = load("step25_ftw_summary")
+    events = [{"ts": "t", "sample_id": "", "decision": "would_block", "status": 403, "elapsed_ms": 0.7,
+               "reason": "rules=942100", "tx_id": "0123456789abcdef01234567", "client": "127.0.0.1:5",
+               "method": "GET", "host": "localhost", "path": "/private/target-one"}]
+    run = write_run(tmp_path, "r", doc(success=["1-1"]), events=events)
+    with open(run / "events.jsonl", "a", encoding="utf-8") as fh:
+        fh.write('{"decision": "block", "path": "/private/target-two" BROKEN\n')
+    fs.cmd_compact(str(run / "events.jsonl"), str(run))
+    text = (run / "events-nonpass.jsonl").read_text()
+    assert "target-" not in text and "localhost" not in text
+    kept = [json.loads(x) for x in text.split("\n") if x]
+    assert kept[0] == {"ts": "t", "sample_id": "", "decision": "would_block", "status": 403, "elapsed_ms": 0.7,
+                       "reason": "rules=942100", "tx_id": "0123456789abcdef01234567"}
+    assert kept[1] == {"unparsed": True, "bytes": 58}
+    assert json.loads((run / "events-counts.json").read_text()) == {"unparsed": 1, "would_block": 1}

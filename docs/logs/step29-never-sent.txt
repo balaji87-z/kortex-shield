@@ -1,0 +1,6 @@
+# step-29 A4: the requests of the final runs that have no answer (counted apart by tools/step29_audit_coverage.py): what they are, and whether the engine has any record with their sample id
+# 2026-11-29T05:09:02Z git 18b0d59bf6877dbbec2fd28faff7c81961e7b8cb; throw-away script out/step29/never_sent.py (reads responses.jsonl of each run and the events file under out/; prints counts, error class and exception name only)
+  40 requests without an answer: runs s29-own, dataset encoding-diff-v0, client error class http_error (InvalidURL)
+   4 requests without an answer: runs s29-parity, dataset benign-wcp-v0, client error class encoding (UnicodeEncodeError)
+  80 requests without an answer: runs s29-shadow, dataset encoding-diff-v0, client error class http_error (InvalidURL)
+requests without an answer: 124; event lines of any kind that carry their sample id: 0 lines for 124 requests

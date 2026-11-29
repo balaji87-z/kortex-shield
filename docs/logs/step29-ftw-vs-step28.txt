@@ -1,0 +1,6 @@
+# step-29: the CRS v4.25.2 regression suite on the step-29 engine against the step-28 runs, per test
+# 2026-11-29T04:58:27Z git 18b0d59bf6877dbbec2fd28faff7c81961e7b8cb
+$ .venv/bin/python tools/step25_ftw_summary.py diff docs/logs/runs/s28-ftw/engine-strict docs/logs/runs/s29-ftw/engine-strict
+== engine-strict against engine-strict: 4987 test ids in the union, 0 with a different result, 0 with the same result and a different logged rule-id set
+$ .venv/bin/python tools/step25_ftw_summary.py diff docs/logs/runs/s28-ftw/engine-worker docs/logs/runs/s29-ftw/engine-worker
+== engine-worker against engine-worker: 4987 test ids in the union, 0 with a different result, 0 with the same result and a different logged rule-id set

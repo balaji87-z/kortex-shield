@@ -1,0 +1,19 @@
+{"sample_id": "hbx0-codelike-01-xslt-xpath-test", "content_type": "application/xml", "body_bytes": 446, "status": 0, "rule_ids": ["942100", "942151", "949110"]}
+{"sample_id": "hbx0-codelike-02-mybatis-mapper-sql", "content_type": "application/xml", "body_bytes": 421, "status": 0, "rule_ids": ["942100", "949110"]}
+{"sample_id": "hbx0-codelike-03-ant-exec-shell", "content_type": "application/xml", "body_bytes": 418, "status": 0, "rule_ids": ["932125", "932160", "932230", "932235", "932250", "949110"]}
+{"sample_id": "hbx0-codelike-04-xhtml-onclick", "content_type": "application/xml", "body_bytes": 370, "status": 0, "rule_ids": ["941130", "949110"]}
+{"sample_id": "hbx0-codelike-06-xhtml-style-css", "content_type": "application/xml", "body_bytes": 364, "status": 0, "rule_ids": ["941130", "949110"]}
+{"sample_id": "hbx0-codelike-07-xhtml-javascript-void", "content_type": "application/xml", "body_bytes": 344, "status": 0, "rule_ids": ["941130", "941170", "941210", "949110"]}
+{"sample_id": "hbx0-codelike-08-config-relative-paths", "content_type": "application/xml", "body_bytes": 305, "status": 0, "rule_ids": ["930100", "930110", "949110"]}
+{"sample_id": "hbx0-codelike-09-xsd-regex-pattern", "content_type": "application/xml", "body_bytes": 423, "status": 0, "rule_ids": ["932130", "932280", "949110"]}
+{"sample_id": "hbx0-codelike-10-jsp-el-template", "content_type": "application/xml", "body_bytes": 434, "status": 0, "rule_ids": ["932130", "933135", "949110"]}
+{"sample_id": "hbx0-codelike-11-angular-template", "content_type": "application/xml", "body_bytes": 445, "status": 0, "rule_ids": ["941130", "942100", "949110"]}
+{"sample_id": "hbx0-codelike-12-sqlquery-report-def", "content_type": "application/xml", "body_bytes": 383, "status": 0, "rule_ids": ["942100", "942230", "949110"]}
+{"sample_id": "hbx0-codelike-13-cron-shell-jobs", "content_type": "application/xml", "body_bytes": 390, "status": 0, "rule_ids": ["930120", "932130", "932235", "932260", "942100", "949110"]}
+{"sample_id": "hbx0-codelike-14-xpath-queries", "content_type": "application/xml", "body_bytes": 327, "status": 0, "rule_ids": ["932130", "949110"]}
+{"sample_id": "hbx0-codelike-15-html-email-template", "content_type": "application/xml", "body_bytes": 570, "status": 0, "rule_ids": ["941130", "949110"]}
+{"sample_id": "hbx0-ordinary-12-sitemap", "content_type": "application/xml", "body_bytes": 521, "status": 0, "rule_ids": ["941130", "949110"]}
+{"sample_id": "hbx0-ordinary-14-svg-chart", "content_type": "application/xml", "body_bytes": 722, "status": 0, "rule_ids": ["942100", "949110"]}
+{"sample_id": "hbx0-ordinary-15-xhtml-fragment", "content_type": "application/xml", "body_bytes": 541, "status": 0, "rule_ids": ["941130", "949110"]}
+{"sample_id": "hbx0-ordinary-24-ant-build", "content_type": "application/xml", "body_bytes": 525, "status": 0, "rule_ids": ["932130", "933135", "949110"]}
+{"sample_id": "hbx0-ordinary-34-log4j2-config", "content_type": "application/xml", "body_bytes": 629, "status": 0, "rule_ids": ["932370", "949110"]}

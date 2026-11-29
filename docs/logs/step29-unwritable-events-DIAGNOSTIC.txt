@@ -1,0 +1,12 @@
+# Step-29 DIAGNOSTIC: the engine with an events file it cannot write
+== 2026-11-29T05:00:27Z, macOS 27.0 Darwin 27.0.0 arm64, go version go1.27.4 darwin/arm64
+== git 18b0d59bf6877dbbec2fd28faff7c81961e7b8cb, tracked paths changed under engine/: 0
+== engine binary sha256 86dbb4fc19a20aef410ebd809554f3daa100b9c0a0bfc006933d2edddb9e07af built from 18b0d59bf6877dbbec2fd28faff7c81961e7b8cb with go version go1.27.4 darwin/arm64
+== events file: /Users/ivan/work/kortex-shield-work/out/s29-readonly-dir/kortex-events.jsonl; directory mode: dr-xr-xr-x
+== forwarded request: status 200, body: <!DOCTYPE html><html><head><title>kortex stub</title></head
+== attack in the query: status 403, body: 403 kortex-decision=block rules=900000,900001,900110,900990,
+== Transfer-Encoding with Content-Length: status 400, body: 400 kortex-decision=framing
+== events file exists: no
+== engine stderr, lines about events: 5; first: kortex-engine: events open failed: open <repo>/out/s29-readonly-dir/kortex-events.jsonl: permission denied
+== Coraza audit log entries (another file, writable): 1
+S29-UNWRITABLE-DONE

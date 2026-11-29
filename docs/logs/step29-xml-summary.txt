@@ -1,12 +1,16 @@
 
 == attacks-xmlattr-v0: 80 requests, by carrier: attr 40, text 40
 attacks-xmlattr-v0-inprocess-pl1-xmlattr-off: outcomes waf_block 39, waf_pass 41; blocked (waf_block) of requests: attr 3/40, text 36/40; not passed: attr 3/40, text 36/40
+    rule 18: 39 audit entries; rule ids in >=20% of them: 941390=11, 930120=10, 941120=10, 930100=9, 941100=9, 942100=9, 941160=8
     per carrier and family, blocked of requests: attr command-injection 3/10, attr path-traversal 0/10, attr sqli 0/10, attr xss 0/10, text command-injection 7/10, text path-traversal 10/10, text sqli 9/10, text xss 10/10
 attacks-xmlattr-v0-inprocess-pl1-xmlattr-on: outcomes waf_block 72, waf_pass 8; blocked (waf_block) of requests: attr 36/40, text 36/40; not passed: attr 36/40, text 36/40
+    rule 18: 72 audit entries; rule ids in >=20% of them: 941390=22, 930120=20, 941120=20, 930100=18, 941100=18, 942100=18, 941160=16
     per carrier and family, blocked of requests: attr command-injection 7/10, attr path-traversal 10/10, attr sqli 9/10, attr xss 10/10, text command-injection 7/10, text path-traversal 10/10, text sqli 9/10, text xss 10/10
 attacks-xmlattr-v0-worker-pl1-xmlattr-off: outcomes waf_block 39, waf_pass 41; blocked (waf_block) of requests: attr 3/40, text 36/40; not passed: attr 3/40, text 36/40
+    rule 18: 39 audit entries; rule ids in >=20% of them: 941390=11, 930120=10, 941120=10, 930100=9, 941100=9, 942100=9, 941160=8
     per carrier and family, blocked of requests: attr command-injection 3/10, attr path-traversal 0/10, attr sqli 0/10, attr xss 0/10, text command-injection 7/10, text path-traversal 10/10, text sqli 9/10, text xss 10/10
 attacks-xmlattr-v0-worker-pl1-xmlattr-on: outcomes waf_block 72, waf_pass 8; blocked (waf_block) of requests: attr 36/40, text 36/40; not passed: attr 36/40, text 36/40
+    rule 18: 72 audit entries; rule ids in >=20% of them: 941390=22, 930120=20, 941120=20, 930100=18, 941100=18, 942100=18, 941160=16
     per carrier and family, blocked of requests: attr command-injection 7/10, attr path-traversal 10/10, attr sqli 9/10, attr xss 10/10, text command-injection 7/10, text path-traversal 10/10, text sqli 9/10, text xss 10/10
   PL1 inprocess: switch off against on
     off against on: 80 sample ids; status differs in 33; worst-case set differs in 33; rule-id set differs in 34
@@ -85,12 +89,16 @@ attacks-xmlattr-v0-worker-pl1-xmlattr-on: outcomes waf_block 72, waf_pass 8; blo
   PL1 switch on: in-process against worker
     in-process against worker: 80 sample ids; status differs in 0; worst-case set differs in 0; rule-id set differs in 0
 attacks-xmlattr-v0-inprocess-pl2-xmlattr-off: outcomes waf_block 42, waf_pass 38; blocked (waf_block) of requests: attr 3/40, text 39/40; not passed: attr 3/40, text 39/40
+    rule 18: 42 audit entries; rule ids in >=20% of them: 942520=16, 942370=13, 941390=11, 930120=10, 932240=10, 941120=10, 941320=10, 930100=9, 941100=9, 942100=9, 942430=9
     per carrier and family, blocked of requests: attr command-injection 3/10, attr path-traversal 0/10, attr sqli 0/10, attr xss 0/10, text command-injection 9/10, text path-traversal 10/10, text sqli 10/10, text xss 10/10
 attacks-xmlattr-v0-inprocess-pl2-xmlattr-on: outcomes waf_block 78, waf_pass 2; blocked (waf_block) of requests: attr 39/40, text 39/40; not passed: attr 39/40, text 39/40
+    rule 18: 78 audit entries; rule ids in >=20% of them: 942520=32, 942370=26, 941390=22, 930120=20, 932240=20, 941120=20, 941320=20, 930100=18, 941100=18, 942100=18, 942430=18, 941160=16, 942180=16
     per carrier and family, blocked of requests: attr command-injection 9/10, attr path-traversal 10/10, attr sqli 10/10, attr xss 10/10, text command-injection 9/10, text path-traversal 10/10, text sqli 10/10, text xss 10/10
 attacks-xmlattr-v0-worker-pl2-xmlattr-off: outcomes waf_block 42, waf_pass 38; blocked (waf_block) of requests: attr 3/40, text 39/40; not passed: attr 3/40, text 39/40
+    rule 18: 42 audit entries; rule ids in >=20% of them: 942520=16, 942370=13, 941390=11, 930120=10, 932240=10, 941120=10, 941320=10, 930100=9, 941100=9, 942100=9, 942430=9
     per carrier and family, blocked of requests: attr command-injection 3/10, attr path-traversal 0/10, attr sqli 0/10, attr xss 0/10, text command-injection 9/10, text path-traversal 10/10, text sqli 10/10, text xss 10/10
 attacks-xmlattr-v0-worker-pl2-xmlattr-on: outcomes waf_block 78, waf_pass 2; blocked (waf_block) of requests: attr 39/40, text 39/40; not passed: attr 39/40, text 39/40
+    rule 18: 78 audit entries; rule ids in >=20% of them: 942520=32, 942370=26, 941390=22, 930120=20, 932240=20, 941120=20, 941320=20, 930100=18, 941100=18, 942100=18, 942430=18, 941160=16, 942180=16
     per carrier and family, blocked of requests: attr command-injection 9/10, attr path-traversal 10/10, attr sqli 10/10, attr xss 10/10, text command-injection 9/10, text path-traversal 10/10, text sqli 10/10, text xss 10/10
   PL2 inprocess: switch off against on
     off against on: 80 sample ids; status differs in 36; worst-case set differs in 36; rule-id set differs in 38
@@ -179,9 +187,13 @@ attacks-xmlattr-v0-worker-pl2-xmlattr-on: outcomes waf_block 78, waf_pass 2; blo
 
 == benign-hard-xml-v0: 53 requests, by stratum: code-like 16, ordinary 37
 benign-hard-xml-v0-inprocess-pl1-xmlattr-off: outcomes waf_block 2, waf_pass 51; blocked (waf_block) of requests: code-like 1/16, ordinary 1/37; not passed: code-like 1/16, ordinary 1/37
+    rule 18: 2 audit entries; rule ids in >=20% of them: 933135=2
 benign-hard-xml-v0-inprocess-pl1-xmlattr-on: outcomes waf_block 19, waf_pass 34; blocked (waf_block) of requests: code-like 14/16, ordinary 5/37; not passed: code-like 14/16, ordinary 5/37
+    rule 18: 19 audit entries; rule ids in >=20% of them: 941130=7, 942100=6, 932130=5
 benign-hard-xml-v0-worker-pl1-xmlattr-off: outcomes waf_block 2, waf_pass 51; blocked (waf_block) of requests: code-like 1/16, ordinary 1/37; not passed: code-like 1/16, ordinary 1/37
+    rule 18: 2 audit entries; rule ids in >=20% of them: 933135=2
 benign-hard-xml-v0-worker-pl1-xmlattr-on: outcomes waf_block 19, waf_pass 34; blocked (waf_block) of requests: code-like 14/16, ordinary 5/37; not passed: code-like 14/16, ordinary 5/37
+    rule 18: 19 audit entries; rule ids in >=20% of them: 941130=7, 942100=6, 932130=5
   PL1 inprocess: switch off against on
     off against on: 53 sample ids; status differs in 17; worst-case set differs in 17; rule-id set differs in 19
       hbx0-codelike-01-xslt-xpath-test: status 200 / 403; outcome waf_pass / waf_block; rule ids only off [], only on ['942100', '942151']
@@ -229,9 +241,13 @@ benign-hard-xml-v0-worker-pl1-xmlattr-on: outcomes waf_block 19, waf_pass 34; bl
   PL1 switch on: in-process against worker
     in-process against worker: 53 sample ids; status differs in 0; worst-case set differs in 0; rule-id set differs in 0
 benign-hard-xml-v0-inprocess-pl2-xmlattr-off: outcomes waf_block 6, waf_pass 47; blocked (waf_block) of requests: code-like 1/16, ordinary 5/37; not passed: code-like 1/16, ordinary 5/37
+    rule 18: 6 audit entries; rule ids in >=20% of them: 933135=2, 942200=2
 benign-hard-xml-v0-inprocess-pl2-xmlattr-on: outcomes waf_block 24, waf_pass 29; blocked (waf_block) of requests: code-like 14/16, ordinary 10/37; not passed: code-like 14/16, ordinary 10/37
+    rule 18: 24 audit entries; rule ids in >=20% of them: 942200=8, 941130=7, 932200=6, 942100=6, 932130=5, 942120=5, 942131=5, 942150=5, 942410=5, 942430=5, 942520=5
 benign-hard-xml-v0-worker-pl2-xmlattr-off: outcomes waf_block 6, waf_pass 47; blocked (waf_block) of requests: code-like 1/16, ordinary 5/37; not passed: code-like 1/16, ordinary 5/37
+    rule 18: 6 audit entries; rule ids in >=20% of them: 933135=2, 942200=2
 benign-hard-xml-v0-worker-pl2-xmlattr-on: outcomes waf_block 24, waf_pass 29; blocked (waf_block) of requests: code-like 14/16, ordinary 10/37; not passed: code-like 14/16, ordinary 10/37
+    rule 18: 24 audit entries; rule ids in >=20% of them: 942200=8, 941130=7, 932200=6, 942100=6, 932130=5, 942120=5, 942131=5, 942150=5, 942410=5, 942430=5, 942520=5
   PL2 inprocess: switch off against on
     off against on: 53 sample ids; status differs in 18; worst-case set differs in 18; rule-id set differs in 20
       hbx0-codelike-01-xslt-xpath-test: status 200 / 403; outcome waf_pass / waf_block; rule ids only off [], only on ['932200', '932240', '942100', '942120', '942131', '942150', '942151', '942200', '942300', '942390', '942410', '942520']

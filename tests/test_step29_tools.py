@@ -217,3 +217,31 @@ def test_coverage_reads_events_and_audit_files(tmp_path):
     assert a.main(["--responses", str(resp), "--events", str(ev), "--audit-log", str(au), "--name", "t"]) == 1
     ev.write_text(json.dumps(_ev("x", "block", 403)) + "\n")
     assert a.main(["--responses", str(resp), "--events", str(ev), "--audit-log", str(au), "--name", "t"]) == 0
+
+
+def test_xml_summary_rule18_lists_rule_ids_in_a_fifth_of_the_audit_entries():
+    s = load("step29_xml_summary")
+    index = [{"rule_ids": ["941130", "949110"]}, {"rule_ids": ["941130", "942100", "949110"]},
+             {"rule_ids": ["942100"]}, {"rule_ids": ["932130"]}, {"rule_ids": ["941130"]},
+             {"rule_ids": ["930100"]}]
+    line = s.rule18(index)
+    assert "6 audit entries" in line
+    assert "941130=3" in line and "942100=2" in line
+    assert "949110" not in line        # the blocking evaluation rule says nothing
+    assert "932130" not in line        # 1 of 6 is under 20%
+    assert s.rule18([]).endswith("0 audit entries; rule ids in >=20% of them: none")
+
+
+def test_coverage_head_answer_has_no_body_so_it_is_compared_by_status():
+    a = load("step29_audit_coverage")
+    # a refused HEAD request: 403 without a body, so the client sees no marker
+    responses = [_resp("head-block", 403), _resp("head-wrong", 403), _resp("get-block", 403), _resp("head-pass", 200)]
+    events = [_ev("head-block", "block", 403, method="HEAD"), _ev("head-wrong", "block", 400, method="HEAD"),
+              _ev("get-block", "block", 403, method="GET"), _ev("head-pass", "pass", 0, method="HEAD")]
+    audit = {k: [("0123456789abcdef01234567", 1)] for k in ("head-block", "head-wrong", "get-block")}
+    c, notes = a.coverage(responses, events, audit)
+    # a GET answer has a body: 403 without the marker and a block record do not agree
+    assert notes["record disagrees with the answer"] == ["head-wrong", "get-block"]
+    assert c["head_by_status"] == 1
+    out, _ = a.report("run", c, notes, 0)
+    assert "answers to HEAD without a marker, record agrees by status 1" in out[0]

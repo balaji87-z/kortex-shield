@@ -4,7 +4,8 @@
 Usage: step29_xml_summary.py xml <durable-dir> [<a> <b>]
            the two XML datasets, switch value <a> against <b> (default off on):
            blocked per carrier or stratum, the samples that differ and the
-           rule ids only one side has; in-process against worker
+           rule ids only one side has; in-process against worker; per run
+           the rule ids in 20% or more of its audit entries (rule 18)
        step29_xml_summary.py pairs <name-a> <name-b> <dir-a>/<run> <dir-b>/<run> ...
            any runs of the same dataset, pair by pair: status, worst-case
            set and rule-id set per sample id (rule 32)
@@ -82,6 +83,16 @@ def blocked_by_group(outcomes, group_of):
     return {g: (blk[g], flg[g], tot[g]) for g in sorted(tot)}
 
 
+def rule18(index):
+    """Rule 18: rule ids in 20% or more of a run's audit entries, without the
+    bookkeeping and blocking-evaluation rules (NOISE), which every entry of a
+    blocking run has."""
+    hits = collections.Counter(r for e in index for r in detection_rules(e.get("rule_ids") or []))
+    common = [(r, c) for r, c in sorted(hits.items(), key=lambda kv: (-kv[1], kv[0])) if c >= 0.2 * len(index)]
+    return (f"    rule 18: {len(index)} audit entries; rule ids in >=20% of them: "
+            + (", ".join(f"{r}={c}" for r, c in common) or "none"))
+
+
 def xml_report(base, a="off", b="on"):
     out = []
     for ds in XML_DATASETS:
@@ -107,6 +118,7 @@ def xml_report(base, a="off", b="on"):
                                + "; blocked (waf_block) of requests: "
                                + ", ".join(f"{g} {x[0]}/{x[2]}" for g, x in groups.items())
                                + "; not passed: " + ", ".join(f"{g} {x[1]}/{x[2]}" for g, x in groups.items()))
+                    out.append(rule18(read(f"{base}/{name}/audit.index.jsonl")))
                     if family_of:
                         fam = blocked_by_group(runs[(mode, sw)], family_of)
                         out.append("    per carrier and family, blocked of requests: "

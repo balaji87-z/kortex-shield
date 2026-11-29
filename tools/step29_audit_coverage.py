@@ -11,7 +11,8 @@ Per request the runner sent and got an answer for (responses.jsonl):
   - the record agrees with the answer: the decision named in the answer's
     kortex marker and its status, or pass / fail_open for an answer without
     a marker (forwarded), or pass plus a backend-error event for the
-    engine's own 502
+    engine's own 502; a refusal of a HEAD request has no body and so no
+    marker: there the record's status must be the answer's status
   - the record names the request: tx_id (24 hex digits), client, method
   - for a block: a Coraza audit entry for the same sample id whose
     transaction id is the record's tx_id and which names at least one rule
@@ -125,6 +126,11 @@ def coverage(responses, events, audit):
         ok = rec.get("decision") in want and (want_status is None or rec.get("status") == want_status)
         if row.get("engine_decision") == "backend-error" and sid not in backend_error:
             ok = False
+        if (not ok and row.get("engine_decision") is None and rec.get("method") == "HEAD"
+                and rec.get("decision") not in FORWARDED and rec.get("status") == row.get("status")):
+            # the answer to HEAD has no body, so the client cannot see the marker
+            ok = True
+            c["head_by_status"] += 1
         if not ok:
             c["disagree"] += 1
             notes["record disagrees with the answer"].append(sid)
@@ -145,6 +151,7 @@ def coverage(responses, events, audit):
 def report(name, c, notes, bad_lines):
     line = (f"{name}: requests answered {c['answered']}; with exactly 1 decision record {c['one']}; with none "
             f"{c['none']}; with more than one {c['many']}; record disagrees with the answer {c['disagree']}; "
+            f"answers to HEAD without a marker, record agrees by status {c['head_by_status']}; "
             f"record without tx_id, client or method {c['unnamed_request']}; blocks {c['blocks']}, with an audit "
             f"entry of the same id naming a rule {c['blocks_with_entry']}; never sent by the client "
             f"{c['never_sent']}; decision records without a sample id {c['unnamed_records']}; event lines that "

@@ -1,0 +1,76 @@
+# step-29: the 158 cases of the parsing differential, step-28 run (before) against the step-29 engine (after), by status and marker; 2026-11-29T04:54:27Z git 18b0d59bf6877dbbec2fd28faff7c81961e7b8cb
+# PL1: .venv/bin/python tools/step24_parsing_compare.py --status docs/logs/runs/s28-parsing-diff/pl1/results.jsonl docs/logs/runs/s29-parsing-diff/pl1/results.jsonl
+== cases in both runs: 158; in one run only: 0
+== engine in front of the python backend: answer changed in 0 of 158 cases, unchanged in 158
+== disagreement classes against the python backend changed in 0 of 158 cases
+== engine in front of the go backend: answer changed in 0 of 158 cases, unchanged in 158
+== disagreement classes against the go backend changed in 0 of 158 cases
+== before: refused with no kortex marker: 0
+== after: refused with no kortex marker: 0
+# PL2: .venv/bin/python tools/step24_parsing_compare.py --status docs/logs/runs/s28-parsing-diff/pl2/results.jsonl docs/logs/runs/s29-parsing-diff/pl2/results.jsonl
+== cases in both runs: 158; in one run only: 0
+== engine in front of the python backend: answer changed in 0 of 158 cases, unchanged in 158
+== disagreement classes against the python backend changed in 0 of 158 cases
+== engine in front of the go backend: answer changed in 0 of 158 cases, unchanged in 158
+== disagreement classes against the go backend changed in 0 of 158 cases
+== before: refused with no kortex marker: 0
+== after: refused with no kortex marker: 0
+# .venv/bin/python tools/step27_diff_classes.py docs/logs/runs/s29-parsing-diff/pl1/results.jsonl docs/logs/runs/s29-parsing-diff/pl2/results.jsonl
+== docs/logs/runs/s29-parsing-diff/pl1/results.jsonl: 158 cases
+   go: canary-in-file-part 1, canary-reaches-parser 1, engine-refuses-backend-accepts 93
+   node: engine-forwards-backend-refuses 9, engine-refuses-backend-accepts 91, view-differs 1
+   python: canary-in-file-part 1, canary-reaches-parser 1, engine-refuses-backend-accepts 122, view-differs 4
+   rows in a class other than engine-refuses-backend-accepts:
+      cl-trailing-tab [content-length] node: engine-forwards-backend-refuses: backend alone answers 400
+      cl-obs-fold [content-length] node: engine-forwards-backend-refuses: backend alone answers 400
+      cl-short-body [content-length] node: engine-forwards-backend-refuses: backend alone answers 400
+      te-control [transfer-encoding] python: view-differs: body_len: through engine 5, direct 0; body_sha256
+      te-case [transfer-encoding] python: view-differs: body_len: through engine 5, direct 0; body_sha256
+      te-chunk-ext [transfer-encoding] python: view-differs: body_len: through engine 5, direct 0; body_sha256
+      ovl-path-raw [overlong] node: engine-forwards-backend-refuses: backend alone answers 400
+      blf-all-lf [bare-lf] node: engine-forwards-backend-refuses: backend alone answers 400
+      blf-blank-only [bare-lf] node: engine-forwards-backend-refuses: backend alone answers 400
+      blf-crlf-blank [bare-lf] node: engine-forwards-backend-refuses: backend alone answers 400
+      blf-body [bare-lf] node: engine-forwards-backend-refuses: backend alone answers 400
+      reuse-get-smuggle [conn-reuse] node: engine-forwards-backend-refuses: backend alone answers 400
+      host-absolute-diff [host] node: view-differs: path_decoded: through engine '/x', direct 'http://other.example/x'
+      host-absolute-diff [host] python: view-differs: path_decoded: through engine '/x', direct 'http://other.example/x'
+      mp-filename [multipart] go: canary-in-file-part: the canary is the content of a file part
+      mp-filename [multipart] python: canary-in-file-part: the canary is the content of a file part
+      xml-attr [xml] go: canary-reaches-parser: the backend's xml parser yields the canary
+      xml-attr [xml] python: canary-reaches-parser: the backend's xml parser yields the canary
+   two requests in one write (second-request-served means more than one answer or a pass event for the second):
+      reuse-get-get: go status 200, answers 1, second passed on False, node status 200, answers 1, second passed on False, python status 200, answers 1, second passed on False
+      reuse-get-smuggle: go status 200, answers 1, second passed on False, node status 200, answers 1, second passed on False, python status 200, answers 1, second passed on False
+      reuse-post-cl: go status 200, answers 1, second passed on False, node status 200, answers 1, second passed on False, python status 200, answers 1, second passed on False
+      reuse-keepalive: go status 200, answers 1, second passed on False, node status 200, answers 1, second passed on False, python status 200, answers 1, second passed on False
+   second-request-served: 0 cases
+== docs/logs/runs/s29-parsing-diff/pl2/results.jsonl: 158 cases
+   go: canary-in-file-part 1, canary-reaches-parser 1, engine-refuses-backend-accepts 93
+   node: engine-forwards-backend-refuses 9, engine-refuses-backend-accepts 91, view-differs 1
+   python: canary-in-file-part 1, canary-reaches-parser 1, engine-refuses-backend-accepts 122, view-differs 4
+   rows in a class other than engine-refuses-backend-accepts:
+      cl-trailing-tab [content-length] node: engine-forwards-backend-refuses: backend alone answers 400
+      cl-obs-fold [content-length] node: engine-forwards-backend-refuses: backend alone answers 400
+      cl-short-body [content-length] node: engine-forwards-backend-refuses: backend alone answers 400
+      te-control [transfer-encoding] python: view-differs: body_len: through engine 5, direct 0; body_sha256
+      te-case [transfer-encoding] python: view-differs: body_len: through engine 5, direct 0; body_sha256
+      te-chunk-ext [transfer-encoding] python: view-differs: body_len: through engine 5, direct 0; body_sha256
+      ovl-path-raw [overlong] node: engine-forwards-backend-refuses: backend alone answers 400
+      blf-all-lf [bare-lf] node: engine-forwards-backend-refuses: backend alone answers 400
+      blf-blank-only [bare-lf] node: engine-forwards-backend-refuses: backend alone answers 400
+      blf-crlf-blank [bare-lf] node: engine-forwards-backend-refuses: backend alone answers 400
+      blf-body [bare-lf] node: engine-forwards-backend-refuses: backend alone answers 400
+      reuse-get-smuggle [conn-reuse] node: engine-forwards-backend-refuses: backend alone answers 400
+      host-absolute-diff [host] node: view-differs: path_decoded: through engine '/x', direct 'http://other.example/x'
+      host-absolute-diff [host] python: view-differs: path_decoded: through engine '/x', direct 'http://other.example/x'
+      mp-filename [multipart] go: canary-in-file-part: the canary is the content of a file part
+      mp-filename [multipart] python: canary-in-file-part: the canary is the content of a file part
+      xml-attr [xml] go: canary-reaches-parser: the backend's xml parser yields the canary
+      xml-attr [xml] python: canary-reaches-parser: the backend's xml parser yields the canary
+   two requests in one write (second-request-served means more than one answer or a pass event for the second):
+      reuse-get-get: go status 200, answers 1, second passed on False, node status 200, answers 1, second passed on False, python status 200, answers 1, second passed on False
+      reuse-get-smuggle: go status 200, answers 1, second passed on False, node status 200, answers 1, second passed on False, python status 200, answers 1, second passed on False
+      reuse-post-cl: go status 200, answers 1, second passed on False, node status 200, answers 1, second passed on False, python status 200, answers 1, second passed on False
+      reuse-keepalive: go status 200, answers 1, second passed on False, node status 200, answers 1, second passed on False, python status 200, answers 1, second passed on False
+   second-request-served: 0 cases

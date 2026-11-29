@@ -1,0 +1,72 @@
+# step-29: the wcp runs of the final engine (docs/logs/step29-parity-pl1.txt, step29-parity-pl2.txt), summarised once after both calls had finished
+# 2026-11-29T05:08:32Z git 18b0d59bf6877dbbec2fd28faff7c81961e7b8cb
+# engine binary of the runs: 86dbb4fc19a20aef410ebd809554f3daa100b9c0a0bfc006933d2edddb9e07af 
+$ .venv/bin/python tools/step22_t3_summary.py docs/logs/runs/s29-parity
+
+== rate table (benign-labelled external traffic; every block is a potential false positive)
+benign-wcp-v0 PL1 inprocess: n=20000 waf_block=2184 waf_deny_status=52 inconsistent=0 error=1 waf_fail_closed_413=28 waf_fail_closed_415=19 waf_fail_closed_400=0 waf_fail_closed_503_timeout=0 waf_fail_closed_503_overload=0 waf_pass=17716 other=0
+    FP rate best case (errors, deny_status, inconsistent, fail-closed answers not flagged) 2184/20000 = 10.92%; worst case (all flagged) 2284/20000 = 11.42%
+    rule 18: 2236 audit entries; rule ids in >=20% of them: 949110=2184, 932370=466
+benign-wcp-v0 PL1 worker: n=20000 waf_block=2184 waf_deny_status=52 inconsistent=0 error=1 waf_fail_closed_413=28 waf_fail_closed_415=19 waf_fail_closed_400=0 waf_fail_closed_503_timeout=0 waf_fail_closed_503_overload=0 waf_pass=17716 other=0
+    FP rate best case (errors, deny_status, inconsistent, fail-closed answers not flagged) 2184/20000 = 10.92%; worst case (all flagged) 2284/20000 = 11.42%
+    rule 18: 2236 audit entries; rule ids in >=20% of them: 949110=2184, 932370=466
+benign-wcp-v0 PL1 rule-id sets, in-process vs worker: 0 ids differ of 20000
+benign-wcp-v0 PL2 inprocess: n=20000 waf_block=8866 waf_deny_status=52 inconsistent=1 error=1 waf_fail_closed_413=28 waf_fail_closed_415=19 waf_fail_closed_400=0 waf_fail_closed_503_timeout=0 waf_fail_closed_503_overload=0 waf_pass=11033 other=0
+    FP rate best case (errors, deny_status, inconsistent, fail-closed answers not flagged) 8866/20000 = 44.33%; worst case (all flagged) 8967/20000 = 44.84%
+    rule 18: 8919 audit entries; rule ids in >=20% of them: 949110=8867, 931130=5853, 942430=4987, 942200=4269, 942370=3239, 942340=3087, 942330=1913, 932200=1834
+benign-wcp-v0 PL2 worker: n=20000 waf_block=8866 waf_deny_status=52 inconsistent=1 error=1 waf_fail_closed_413=28 waf_fail_closed_415=19 waf_fail_closed_400=0 waf_fail_closed_503_timeout=0 waf_fail_closed_503_overload=0 waf_pass=11033 other=0
+    FP rate best case (errors, deny_status, inconsistent, fail-closed answers not flagged) 8866/20000 = 44.33%; worst case (all flagged) 8967/20000 = 44.84%
+    rule 18: 8919 audit entries; rule ids in >=20% of them: 949110=8867, 931130=5853, 942430=4987, 942200=4269, 942370=3239, 942340=3087, 942330=1913, 932200=1834
+benign-wcp-v0 PL2 rule-id sets, in-process vs worker: 0 ids differ of 20000
+benign-wcp-v1 PL1 inprocess: n=10000 waf_block=1091 waf_deny_status=25 inconsistent=0 error=0 waf_fail_closed_413=17 waf_fail_closed_415=0 waf_fail_closed_400=0 waf_fail_closed_503_timeout=0 waf_fail_closed_503_overload=0 waf_pass=8867 other=0
+    FP rate best case (errors, deny_status, inconsistent, fail-closed answers not flagged) 1091/10000 = 10.91%; worst case (all flagged) 1133/10000 = 11.33%
+    rule 18: 1116 audit entries; rule ids in >=20% of them: 949110=1091
+benign-wcp-v1 PL1 worker: n=10000 waf_block=1091 waf_deny_status=25 inconsistent=0 error=0 waf_fail_closed_413=17 waf_fail_closed_415=0 waf_fail_closed_400=0 waf_fail_closed_503_timeout=0 waf_fail_closed_503_overload=0 waf_pass=8867 other=0
+    FP rate best case (errors, deny_status, inconsistent, fail-closed answers not flagged) 1091/10000 = 10.91%; worst case (all flagged) 1133/10000 = 11.33%
+    rule 18: 1116 audit entries; rule ids in >=20% of them: 949110=1091
+benign-wcp-v1 PL1 rule-id sets, in-process vs worker: 0 ids differ of 10000
+benign-wcp-v1 PL2 inprocess: n=10000 waf_block=4438 waf_deny_status=25 inconsistent=0 error=0 waf_fail_closed_413=17 waf_fail_closed_415=0 waf_fail_closed_400=0 waf_fail_closed_503_timeout=0 waf_fail_closed_503_overload=0 waf_pass=5520 other=0
+    FP rate best case (errors, deny_status, inconsistent, fail-closed answers not flagged) 4438/10000 = 44.38%; worst case (all flagged) 4480/10000 = 44.80%
+    rule 18: 4463 audit entries; rule ids in >=20% of them: 949110=4438, 931130=2931, 942430=2466, 942200=2073, 942370=1558, 942340=1456, 942330=930, 932200=905
+benign-wcp-v1 PL2 worker: n=10000 waf_block=4438 waf_deny_status=25 inconsistent=0 error=0 waf_fail_closed_413=17 waf_fail_closed_415=0 waf_fail_closed_400=0 waf_fail_closed_503_timeout=0 waf_fail_closed_503_overload=0 waf_pass=5520 other=0
+    FP rate best case (errors, deny_status, inconsistent, fail-closed answers not flagged) 4438/10000 = 44.38%; worst case (all flagged) 4480/10000 = 44.80%
+    rule 18: 4463 audit entries; rule ids in >=20% of them: 949110=4438, 931130=2931, 942430=2466, 942200=2073, 942370=1558, 942340=1456, 942330=930, 932200=905
+benign-wcp-v1 PL2 rule-id sets, in-process vs worker: 0 ids differ of 10000
+$ .venv/bin/python tools/step23_parity_vs_c2.py docs/logs/runs/s28-parity docs/logs/runs/s29-parity step-28 step-29
+
+== step-28 (docs/logs/runs/s28-parity, in-process) against step-29 (docs/logs/runs/s29-parity, in-process), per sample
+benign-wcp-v0 PL1: 20000 ids; status diffs 0; outcome diffs 0; rule-id set diffs 0
+benign-wcp-v0 PL2: 20000 ids; status diffs 0; outcome diffs 0; rule-id set diffs 0
+benign-wcp-v1 PL1: 10000 ids; status diffs 0; outcome diffs 0; rule-id set diffs 0
+benign-wcp-v1 PL2: 10000 ids; status diffs 0; outcome diffs 0; rule-id set diffs 0
+# in-process against worker, per sample (from the two run logs):
+== diff benign-wcp-v0 PL1 (a=inprocess b=worker):
+status diffs: 0
+== diff benign-wcp-v1 PL1 (a=inprocess b=worker):
+status diffs: 0
+== diff benign-wcp-v0 PL2 (a=inprocess b=worker):
+status diffs: 0
+== diff benign-wcp-v1 PL2 (a=inprocess b=worker):
+status diffs: 0
+worst-case set diffs: 0 (only-a 0 only-b 0)
+worst-case set diffs: 0 (only-a 0 only-b 0)
+worst-case set diffs: 0 (only-a 0 only-b 0)
+worst-case set diffs: 0 (only-a 0 only-b 0)
+# per sample, status, worst-case set and rule-id set, step-28 runs against step-29 runs, all 8 runs:
+benign-wcp-v0-inprocess-pl1
+    step-28 against step-29: 20000 sample ids; status differs in 0; worst-case set differs in 0; rule-id set differs in 0
+benign-wcp-v0-worker-pl1
+    step-28 against step-29: 20000 sample ids; status differs in 0; worst-case set differs in 0; rule-id set differs in 0
+benign-wcp-v1-inprocess-pl1
+    step-28 against step-29: 10000 sample ids; status differs in 0; worst-case set differs in 0; rule-id set differs in 0
+benign-wcp-v1-worker-pl1
+    step-28 against step-29: 10000 sample ids; status differs in 0; worst-case set differs in 0; rule-id set differs in 0
+benign-wcp-v0-inprocess-pl2
+    step-28 against step-29: 20000 sample ids; status differs in 0; worst-case set differs in 0; rule-id set differs in 0
+benign-wcp-v0-worker-pl2
+    step-28 against step-29: 20000 sample ids; status differs in 0; worst-case set differs in 0; rule-id set differs in 0
+benign-wcp-v1-inprocess-pl2
+    step-28 against step-29: 10000 sample ids; status differs in 0; worst-case set differs in 0; rule-id set differs in 0
+benign-wcp-v1-worker-pl2
+    step-28 against step-29: 10000 sample ids; status differs in 0; worst-case set differs in 0; rule-id set differs in 0
+== all pairs: 120000 sample ids; status differs in 0; worst-case set differs in 0; rule-id set differs in 0

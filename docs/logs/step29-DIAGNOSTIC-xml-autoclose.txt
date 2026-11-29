@@ -1,0 +1,106 @@
+# step-29 DIAGNOSTIC (rule 34): why the engine answers 400 (rule 200002) to three well-formed documents of benign-hard-xml-v0
+# Go's encoding/xml with the three decoder settings of Coraza's XML body processor (engine/third_party/coraza-v3.8.1-kortex/internal/bodyprocessors/xml.go, readXML:
+#   line 37:	dec.Strict = false
+#   line 38:	dec.AutoClose = xml.HTMLAutoClose
+#   line 39:	dec.Entity = xml.HTMLEntity
+# ), outside the engine: a stand-alone program, the documents as they are and with <param> and <link> renamed to <xparam> and <xlink>.
+# 2026-11-29T04:53:03Z git 18b0d59bf6877dbbec2fd28faff7c81961e7b8cb, go version go1.27.4 darwin/arm64. The fourth document is a control that the engine accepts.
+# The engine itself was not run with the renamed documents: NOT MEASURED.
+# ---- program (kept under out/step29/xmlprobe/, not part of the engine) ----
+// DIAGNOSTIC (rule 34): Go's encoding/xml decoder with the three settings of
+// Coraza's XML body processor (internal/bodyprocessors/xml.go, readXML), on
+// the three quarantined documents of benign-hard-xml-v0, as they are and with
+// the elements <param> and <link> renamed; and with the decoder's defaults.
+package main
+
+import (
+	"bytes"
+	"encoding/xml"
+	"fmt"
+	"io"
+	"os"
+	"regexp"
+)
+
+func read(doc []byte, corazaSettings bool) error {
+	dec := xml.NewDecoder(bytes.NewReader(doc))
+	if corazaSettings {
+		dec.Strict = false
+		dec.AutoClose = xml.HTMLAutoClose
+		dec.Entity = xml.HTMLEntity
+	}
+	for {
+		_, err := dec.Token()
+		if err == io.EOF {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+	}
+}
+
+var rename = regexp.MustCompile(`(</?)(param|link)([\s>/])`)
+
+func show(err error) string {
+	if err == nil {
+		return "read to the end"
+	}
+	return "ERROR " + err.Error()
+}
+
+func main() {
+	fmt.Printf("xml.HTMLAutoClose holds param: %v, link: %v, params: %v, value: %v\n",
+		has("param"), has("link"), has("params"), has("value"))
+	for _, p := range os.Args[1:] {
+		doc, err := os.ReadFile(p)
+		if err != nil {
+			panic(err)
+		}
+		renamed := rename.ReplaceAll(doc, []byte("${1}x${2}${3}"))
+		fmt.Printf("%s\n", p)
+		fmt.Printf("  Coraza's settings, document as it is:                 %s\n", show(read(doc, true)))
+		fmt.Printf("  Coraza's settings, <param>/<link> renamed (%d places): %s\n", len(rename.FindAll(doc, -1)), show(read(renamed, true)))
+		fmt.Printf("  decoder defaults (Strict, no AutoClose), as it is:    %s\n", show(read(doc, false)))
+	}
+}
+
+func has(name string) bool {
+	for _, n := range xml.HTMLAutoClose {
+		if n == name {
+			return true
+		}
+	}
+	return false
+}
+# ---- run ----
+$ go run . data/benign-hard-xml-v0/sources/ordinary-05-xmlrpc-call.xml data/benign-hard-xml-v0/sources/ordinary-11-rss-item.xml data/benign-hard-xml-v0/sources/ordinary-21-docbook.xml data/benign-hard-xml-v0/sources/ordinary-01-soap11-call.xml
+xml.HTMLAutoClose holds param: true, link: true, params: false, value: false
+data/benign-hard-xml-v0/sources/ordinary-05-xmlrpc-call.xml
+  Coraza's settings, document as it is:                 ERROR XML syntax error on line 5: unexpected end element </param>
+  Coraza's settings, <param>/<link> renamed (4 places): read to the end
+  decoder defaults (Strict, no AutoClose), as it is:    read to the end
+data/benign-hard-xml-v0/sources/ordinary-11-rss-item.xml
+  Coraza's settings, document as it is:                 ERROR XML syntax error on line 5: unexpected end element </link>
+  Coraza's settings, <param>/<link> renamed (4 places): read to the end
+  decoder defaults (Strict, no AutoClose), as it is:    read to the end
+data/benign-hard-xml-v0/sources/ordinary-21-docbook.xml
+  Coraza's settings, document as it is:                 ERROR XML syntax error on line 6: unexpected end element </link>
+  Coraza's settings, <param>/<link> renamed (2 places): read to the end
+  decoder defaults (Strict, no AutoClose), as it is:    read to the end
+data/benign-hard-xml-v0/sources/ordinary-01-soap11-call.xml
+  Coraza's settings, document as it is:                 read to the end
+  Coraza's settings, <param>/<link> renamed (0 places): read to the end
+  decoder defaults (Strict, no AutoClose), as it is:    read to the end
+# ---- what the engine recorded for the same three documents (docs/logs/step29-xml-reach.txt) ----
+16:== reach outcomes: {'waf_pass': 8, 'waf_would_block': 72}; with a body-parse rule (200002, 200003, 200007): 0; statuses {200: 80}
+25:== reach outcomes: {'waf_pass': 37, 'waf_would_block': 19}; with a body-parse rule (200002, 200003, 200007): 3; statuses {200: 56}
+# the error text in the engine's Coraza audit log of the DIAGNOSTIC run of the three quarantined documents (out/s22-s29-benign-hard-xml-v0-quarantined-inprocess-pl1.audit.log, a hand-written dataset, so the text may be quoted):
+$ grep -h -o 'XML syntax error[^"]\{0,80\}' out/s22-s29-benign-hard-xml-v0-quarantined-inprocess-pl1.audit.log | sort | uniq -c
+   1 XML syntax error on line 5: unexpected end element \u003c/link\u003e\
+   1 XML syntax error on line 5: unexpected end element \u003c/param\u003e\
+   1 XML syntax error on line 6: unexpected end element \u003c/link\u003e\
+$ same, worker mode
+   1 XML syntax error on line 5: unexpected end element \u003c/link\u003e\
+   1 XML syntax error on line 5: unexpected end element \u003c/param\u003e\
+   1 XML syntax error on line 6: unexpected end element \u003c/link\u003e\

@@ -96,3 +96,6 @@ $ cd engine && go test -count=1 -run 'TestE74|TestE75|TestE76|TestE77' -v .
     --- PASS: TestE77RecordsHoldNoQueryHeaderOrBodyData/worker/refused_by_the_gate (0.19s)
 PASS
 ok  	kortexshield/engine	3.844s
+# ten repeats at 18b0d59bf6877dbbec2fd28faff7c81961e7b8cb, 2026-11-29T05:03:40Z: go test -count=10 -run 'TestE74|TestE75|TestE76|TestE77' -v . (top-level result lines counted)
+--- PASS lines: 40; --- FAIL lines: 0
+ok  	kortexshield/engine	37.621s

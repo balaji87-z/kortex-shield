@@ -1,0 +1,126 @@
+# Step-29: in-process and worker-mode runs of the wcp datasets, PL1 and PL2
+== 2026-11-29T04:52:30Z, macOS 27.0 Darwin 27.0.0 arm64, go version go1.27.4 darwin/arm64, Python 3.15.2, load at start: load averages: 5.02 5.58 5.62
+== git 18b0d59bf6877dbbec2fd28faff7c81961e7b8cb, tracked paths changed in the working tree: 0
+== coraza module of engine/: github.com/corazawaf/coraza/v3 v3.8.1 => ./third_party/coraza-v3.8.1-kortex
+vendor check: OK
+== manifest /Users/ivan/work/kortex-shield-dev/data/benign-wcp-v0/manifest.jsonl sha256 c8ce11f26406df96d55e5a1cc6186bcbf648cb29bd628081dd834c6ccf1329d1 (frozen: c8ce11f26406df96d55e5a1cc6186bcbf648cb29bd628081dd834c6ccf1329d1)
+== manifest /Users/ivan/work/kortex-shield-dev/data/benign-wcp-v1/manifest.jsonl sha256 049b7dea33aac475c4ef7f05c8644da610ad311a84862ef3b88d33a37dc8b5c0 (frozen: 049b7dea33aac475c4ef7f05c8644da610ad311a84862ef3b88d33a37dc8b5c0)
+== engine binary sha256 86dbb4fc19a20aef410ebd809554f3daa100b9c0a0bfc006933d2edddb9e07af built from 18b0d59bf6877dbbec2fd28faff7c81961e7b8cb with go version go1.27.4 darwin/arm64
+== benign-wcp-v0-inprocess-pl1 rule29 2026-11-29T04:52:31Z load: load averages: 5.02 5.58 5.62: {"backend_url":"http://127.0.0.1:13005","rule_engine":"On","blocking_paranoia":1,"detection_paranoia":1,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8197","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-wcp-v0-inprocess-pl1.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-wcp-v0-inprocess-pl1.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":false,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":false,"fail_mode":"closed","test_fault":false}
+runner nonzero for benign-wcp-v0-inprocess-pl1 (sample errors); continuing
+== benign-wcp-v0-inprocess-pl1 stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":0,"busy":0,"spares":0,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== benign-wcp-v0-inprocess-pl1 kortex_eval.crs_audit and kortex_eval.outcome output:
+crs_audit: 2236 audit entr(ies) -> out/s29-parity-benign-wcp-v0-inprocess-pl1/audit.jsonl
+error: 1
+waf_block: 2184
+waf_deny_status: 52
+waf_fail_closed_413: 28
+waf_fail_closed_415: 19
+waf_pass: 17716
+docs/logs/runs/s29-parity/benign-wcp-v0-inprocess-pl1/audit.index.jsonl: 2236 records, 1813 with a body, 13420294 body bytes in the source
+== benign-wcp-v0-inprocess-pl1 events: 20018 events {'admin': 2, 'block': 2236, 'content-encoding': 19, 'limit': 28, 'mode': 1, 'pass': 17717, 'would_reject': 15}; compressed-body events 14 {'zlib': 14}; framing events 0 {}; kept 65
+== benign-wcp-v0-worker-pl1 rule29 2026-11-29T04:55:38Z load: load averages: 15.30 9.51 7.18: {"backend_url":"http://127.0.0.1:13005","rule_engine":"On","blocking_paranoia":1,"detection_paranoia":1,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8198","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-wcp-v0-worker-pl1.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-wcp-v0-worker-pl1.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":true,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":false,"fail_mode":"closed","test_fault":false}
+runner nonzero for benign-wcp-v0-worker-pl1 (sample errors); continuing
+== benign-wcp-v0-worker-pl1 stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":4,"busy":0,"spares":4,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== benign-wcp-v0-worker-pl1 kortex_eval.crs_audit and kortex_eval.outcome output:
+crs_audit: 2236 audit entr(ies) -> out/s29-parity-benign-wcp-v0-worker-pl1/audit.jsonl
+error: 1
+waf_block: 2184
+waf_deny_status: 52
+waf_fail_closed_413: 28
+waf_fail_closed_415: 19
+waf_pass: 17716
+docs/logs/runs/s29-parity/benign-wcp-v0-worker-pl1/audit.index.jsonl: 2236 records, 1813 with a body, 13420294 body bytes in the source
+== benign-wcp-v0-worker-pl1 events: 20018 events {'admin': 2, 'block': 2236, 'content-encoding': 19, 'limit': 28, 'mode': 1, 'pass': 17717, 'would_reject': 15}; compressed-body events 14 {'zlib': 14}; framing events 0 {}; kept 65
+== diff benign-wcp-v0 PL1 (a=inprocess b=worker):
+samples compared: 20000 (a=20000 b=20000 only-a=0 only-b=0)
+status counts a: {200: 17716, 400: 52, 403: 2184, 413: 28, 415: 19, None: 1}
+status counts b: {200: 17716, 400: 52, 403: 2184, 413: 28, 415: 19, None: 1}
+status diffs: 0
+no status in a (counted as error): 1
+  wcp-6b0bf5e43122
+no status in b (counted as error): 1
+  wcp-6b0bf5e43122
+worst-case set a: 2284/20000 (error=1 blocked=2184 deny_status=52 inconsistent=0 fail_closed_413=28 fail_closed_415=19 fail_closed_400=0 fail_closed_503_timeout=0 fail_closed_503_overload=0)
+worst-case set b: 2284/20000 (error=1 blocked=2184 deny_status=52 inconsistent=0 fail_closed_413=28 fail_closed_415=19 fail_closed_400=0 fail_closed_503_timeout=0 fail_closed_503_overload=0)
+worst-case set diffs: 0 (only-a 0 only-b 0)
+== benign-wcp-v1-inprocess-pl1 rule29 2026-11-29T04:58:36Z load: load averages: 9.85 9.79 7.75: {"backend_url":"http://127.0.0.1:13005","rule_engine":"On","blocking_paranoia":1,"detection_paranoia":1,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8197","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-wcp-v1-inprocess-pl1.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-wcp-v1-inprocess-pl1.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":false,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":false,"fail_mode":"closed","test_fault":false}
+== benign-wcp-v1-inprocess-pl1 stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":0,"busy":0,"spares":0,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== benign-wcp-v1-inprocess-pl1 kortex_eval.crs_audit and kortex_eval.outcome output:
+crs_audit: 1116 audit entr(ies) -> out/s29-parity-benign-wcp-v1-inprocess-pl1/audit.jsonl
+waf_block: 1091
+waf_deny_status: 25
+waf_fail_closed_413: 17
+waf_pass: 8867
+docs/logs/runs/s29-parity/benign-wcp-v1-inprocess-pl1/audit.index.jsonl: 1116 records, 899 with a body, 6538056 body bytes in the source
+== benign-wcp-v1-inprocess-pl1 events: 10006 events {'admin': 2, 'block': 1116, 'limit': 17, 'mode': 1, 'pass': 8868, 'would_reject': 2}; compressed-body events 2 {'zlib': 2}; framing events 0 {}; kept 22
+== benign-wcp-v1-worker-pl1 rule29 2026-11-29T04:59:51Z load: load averages: 7.58 9.08 7.65: {"backend_url":"http://127.0.0.1:13005","rule_engine":"On","blocking_paranoia":1,"detection_paranoia":1,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8198","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-wcp-v1-worker-pl1.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-wcp-v1-worker-pl1.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":true,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":false,"fail_mode":"closed","test_fault":false}
+== benign-wcp-v1-worker-pl1 stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":4,"busy":0,"spares":4,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== benign-wcp-v1-worker-pl1 kortex_eval.crs_audit and kortex_eval.outcome output:
+crs_audit: 1116 audit entr(ies) -> out/s29-parity-benign-wcp-v1-worker-pl1/audit.jsonl
+waf_block: 1091
+waf_deny_status: 25
+waf_fail_closed_413: 17
+waf_pass: 8867
+docs/logs/runs/s29-parity/benign-wcp-v1-worker-pl1/audit.index.jsonl: 1116 records, 899 with a body, 6538056 body bytes in the source
+== benign-wcp-v1-worker-pl1 events: 10006 events {'admin': 2, 'block': 1116, 'limit': 17, 'mode': 1, 'pass': 8868, 'would_reject': 2}; compressed-body events 2 {'zlib': 2}; framing events 0 {}; kept 22
+== diff benign-wcp-v1 PL1 (a=inprocess b=worker):
+samples compared: 10000 (a=10000 b=10000 only-a=0 only-b=0)
+status counts a: {200: 8867, 400: 25, 403: 1091, 413: 17}
+status counts b: {200: 8867, 400: 25, 403: 1091, 413: 17}
+status diffs: 0
+no status in a (counted as error): 0
+no status in b (counted as error): 0
+worst-case set a: 1133/10000 (error=0 blocked=1091 deny_status=25 inconsistent=0 fail_closed_413=17 fail_closed_415=0 fail_closed_400=0 fail_closed_503_timeout=0 fail_closed_503_overload=0)
+worst-case set b: 1133/10000 (error=0 blocked=1091 deny_status=25 inconsistent=0 fail_closed_413=17 fail_closed_415=0 fail_closed_400=0 fail_closed_503_timeout=0 fail_closed_503_overload=0)
+worst-case set diffs: 0 (only-a 0 only-b 0)
+== load at end: load averages: 6.00 8.28 7.47
+
+== rate table (benign-labelled external traffic; every block is a potential false positive)
+benign-wcp-v0 PL1 inprocess: n=20000 waf_block=2184 waf_deny_status=52 inconsistent=0 error=1 waf_fail_closed_413=28 waf_fail_closed_415=19 waf_fail_closed_400=0 waf_fail_closed_503_timeout=0 waf_fail_closed_503_overload=0 waf_pass=17716 other=0
+    FP rate best case (errors, deny_status, inconsistent, fail-closed answers not flagged) 2184/20000 = 10.92%; worst case (all flagged) 2284/20000 = 11.42%
+    rule 18: 2236 audit entries; rule ids in >=20% of them: 949110=2184, 932370=466
+benign-wcp-v0 PL1 worker: n=20000 waf_block=2184 waf_deny_status=52 inconsistent=0 error=1 waf_fail_closed_413=28 waf_fail_closed_415=19 waf_fail_closed_400=0 waf_fail_closed_503_timeout=0 waf_fail_closed_503_overload=0 waf_pass=17716 other=0
+    FP rate best case (errors, deny_status, inconsistent, fail-closed answers not flagged) 2184/20000 = 10.92%; worst case (all flagged) 2284/20000 = 11.42%
+    rule 18: 2236 audit entries; rule ids in >=20% of them: 949110=2184, 932370=466
+benign-wcp-v0 PL1 rule-id sets, in-process vs worker: 0 ids differ of 20000
+benign-wcp-v0 PL2 inprocess: n=20000 waf_block=8866 waf_deny_status=52 inconsistent=1 error=1 waf_fail_closed_413=28 waf_fail_closed_415=19 waf_fail_closed_400=0 waf_fail_closed_503_timeout=0 waf_fail_closed_503_overload=0 waf_pass=11033 other=0
+    FP rate best case (errors, deny_status, inconsistent, fail-closed answers not flagged) 8866/20000 = 44.33%; worst case (all flagged) 8967/20000 = 44.84%
+    rule 18: 8919 audit entries; rule ids in >=20% of them: 949110=8867, 931130=5853, 942430=4987, 942200=4269, 942370=3239, 942340=3087, 942330=1913, 932200=1834
+Traceback (most recent call last):
+  File "/Users/ivan/work/kortex-shield-work/tools/step22_t3_summary.py", line 78, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/Users/ivan/work/kortex-shield-work/tools/step22_t3_summary.py", line 58, in main
+    outc = read(f"{run}/outcomes.jsonl")
+  File "/Users/ivan/work/kortex-shield-work/tools/step22_t3_summary.py", line 26, in read
+    with op(path, "rt", encoding="utf-8") as fh:
+         ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/gzip.py", line 66, in open
+    binary_file = GzipFile(filename, gz_mode, compresslevel)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/gzip.py", line 211, in __init__
+    fileobj = self.myfileobj = builtins.open(filename, mode or 'rb')
+                               ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'docs/logs/runs/s29-parity/benign-wcp-v0-worker-pl2/outcomes.jsonl.gz'
+== per sample against the in-process runs under docs/logs/runs/s28-parity:
+
+== step-28 (docs/logs/runs/s28-parity, in-process) against step-29 (docs/logs/runs/s29-parity, in-process), per sample
+benign-wcp-v0 PL1: 20000 ids; status diffs 0; outcome diffs 0; rule-id set diffs 0
+benign-wcp-v0 PL2: 20000 ids; status diffs 0; outcome diffs 0; rule-id set diffs 0
+benign-wcp-v1 PL1: 10000 ids; status diffs 0; outcome diffs 0; rule-id set diffs 0
+Traceback (most recent call last):
+  File "/Users/ivan/work/kortex-shield-work/tools/step23_parity_vs_c2.py", line 81, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/Users/ivan/work/kortex-shield-work/tools/step23_parity_vs_c2.py", line 61, in main
+    b = read(f"{s23}/{ds}-inprocess-pl{pl}/outcomes.jsonl")
+  File "/Users/ivan/work/kortex-shield-work/tools/step23_parity_vs_c2.py", line 29, in read
+    with op(path, "rt", encoding="utf-8") as fh:
+         ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/gzip.py", line 66, in open
+    binary_file = GzipFile(filename, gz_mode, compresslevel)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/gzip.py", line 211, in __init__
+    fileobj = self.myfileobj = builtins.open(filename, mode or 'rb')
+                               ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'docs/logs/runs/s29-parity/benign-wcp-v1-inprocess-pl2/outcomes.jsonl.gz'
+S29-PARITY-DONE
