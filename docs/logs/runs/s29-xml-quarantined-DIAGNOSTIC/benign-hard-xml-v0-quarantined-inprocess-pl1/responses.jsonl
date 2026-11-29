@@ -1,0 +1,3 @@
+{"id": "hbx0-ordinary-05-xmlrpc-call", "status": 400, "elapsed_ms": 5.6, "blocked": false, "body_marker": true, "engine_decision": "block", "error": null, "error_class": null}
+{"id": "hbx0-ordinary-11-rss-item", "status": 400, "elapsed_ms": 0.6, "blocked": false, "body_marker": true, "engine_decision": "block", "error": null, "error_class": null}
+{"id": "hbx0-ordinary-21-docbook", "status": 400, "elapsed_ms": 0.6, "blocked": false, "body_marker": true, "engine_decision": "block", "error": null, "error_class": null}

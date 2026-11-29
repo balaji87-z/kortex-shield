@@ -110,3 +110,110 @@ def test_the_committed_benign_sources_parse_and_have_the_planned_counts():
     import collections
     assert collections.Counter(a["stratum"] for a in ann) == {"ordinary": 40, "code-like": 16}
     assert {c["content_type"] for c in cand} <= set(b.XML_TYPES)
+
+
+# ---------- step29_xml_summary ----------
+
+def _o(i, status, outcome, rules):
+    return {"id": i, "status": status, "outcome": outcome, "rule_ids": rules}
+
+
+def test_xml_summary_diff_and_detection_rules():
+    s = load("step29_xml_summary")
+    off = [_o("a", 200, "waf_pass", []), _o("b", 403, "waf_block", ["901181", "941100", "949110"]),
+           _o("c", 200, "waf_pass", [])]
+    on = [_o("a", 403, "waf_block", ["900510", "941100", "949110", "980170"]),
+          _o("b", 403, "waf_block", ["941100", "941160", "949110"])]
+    ids, status, worst, rules = s.diff(off, on)
+    assert (ids, status, worst, rules) == (["a", "b", "c"], ["a", "c"], ["a", "c"], ["a", "b"])
+    assert s.detection_rules(["900510", "901181", "941100", "949110", "980170", "200002"]) == ["200002", "941100"]
+    lines = s.diff_lines(off, on, "off", "on")
+    assert lines[0] == ("    off against on: 3 sample ids; status differs in 2; worst-case set differs in 2; "
+                        "rule-id set differs in 2")
+    assert "      a: status 200 / 403; outcome waf_pass / waf_block; rule ids only off [], only on ['941100']" in lines
+    assert "      b: status 403 / 403; outcome waf_block / waf_block; rule ids only off [], only on ['941160']" in lines
+    assert any(l.startswith("      c: status 200 / None") for l in lines)      # a missing row is listed, not dropped
+
+
+def test_xml_summary_blocked_by_group_counts_a_missing_row_as_not_passed():
+    s = load("step29_xml_summary")
+    groups = {"a": "attr", "b": "attr", "c": "text", "d": "text"}
+    rows = [_o("a", 403, "waf_block", []), _o("b", 200, "waf_pass", []), _o("c", 400, "waf_deny_status", [])]
+    assert s.blocked_by_group(rows, groups) == {"attr": (1, 1, 2), "text": (0, 2, 2)}
+
+
+def test_xml_summary_pairs_report_totals(tmp_path):
+    s = load("step29_xml_summary")
+    for name, rows in (("a/run1", [_o("x", 200, "waf_pass", [])]), ("b/run1", [_o("x", 403, "waf_block", ["941100"])]),
+                       ("a/run2", [_o("y", 200, "waf_pass", [])]), ("b/run2", [_o("y", 200, "waf_pass", [])])):
+        d = tmp_path / name
+        d.mkdir(parents=True)
+        (d / "outcomes.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    out = s.pairs_report("off", "on", [str(tmp_path / "a/run1"), str(tmp_path / "b/run1"),
+                                       str(tmp_path / "a/run2"), str(tmp_path / "b/run2")])
+    assert out[-1] == "== all pairs: 2 sample ids; status differs in 1; worst-case set differs in 1; rule-id set differs in 1"
+
+
+# ---------- step29_audit_coverage ----------
+
+def _resp(i, status, marker=None):
+    return {"id": i, "status": status, "engine_decision": marker, "error": None if status is not None else "x"}
+
+
+def _ev(i, decision, status, tx="0123456789abcdef01234567", client="127.0.0.1:5", method="GET"):
+    return {"sample_id": i, "decision": decision, "status": status, "tx_id": tx, "client": client, "method": method}
+
+
+def test_coverage_clean_run():
+    a = load("step29_audit_coverage")
+    responses = [_resp("p", 200), _resp("b", 403, "block"), _resp("f", 400, "framing"), _resp("never", None),
+                 _resp("be", 502, "backend-error"), _resp("fo", 200)]
+    events = [_ev("p", "pass", 0), _ev("p", "would_reject", 0), _ev("b", "block", 403), _ev("f", "framing", 400),
+              _ev("be", "pass", 0), _ev("be", "backend-error", 502), _ev("fo", "fail_open", 0),
+              _ev("", "pass", 0), _ev("", "admin", 200), _ev("", "mode", 0)]
+    audit = {"b": [("0123456789abcdef01234567", 2)]}
+    c, notes = a.coverage(responses, events, audit)
+    assert notes == {}
+    assert (c["answered"], c["one"], c["none"], c["many"], c["disagree"]) == (5, 5, 0, 0, 0)
+    assert (c["blocks"], c["blocks_with_entry"], c["never_sent"], c["unnamed_records"]) == (1, 1, 1, 2)
+    out, failed = a.report("run", c, notes, 0)
+    assert not failed and out[0].startswith("run: requests answered 5; with exactly 1 decision record 5; with none 0;")
+
+
+def test_coverage_names_every_kind_of_gap():
+    a = load("step29_audit_coverage")
+    responses = [_resp("none", 200), _resp("two", 200), _resp("wrong", 403, "block"), _resp("status", 503, "timeout"),
+                 _resp("anon", 200), _resp("noaudit", 403, "block"), _resp("otherid", 403, "block"),
+                 _resp("be", 502, "backend-error")]
+    events = [_ev("two", "pass", 0), _ev("two", "pass", 0), _ev("wrong", "pass", 0), _ev("status", "timeout", 500),
+              _ev("anon", "pass", 0, tx=""), _ev("noaudit", "block", 403), _ev("otherid", "block", 403),
+              _ev("be", "pass", 0)]
+    audit = {"otherid": [("ffffffffffffffffffffffff", 3)], "noaudit": [("0123456789abcdef01234567", 0)]}
+    c, notes = a.coverage(responses, events, audit)
+    assert notes["no decision record"] == ["none"]
+    assert notes["more than one decision record"] == ["two"]
+    assert notes["record disagrees with the answer"] == ["wrong", "status", "be"]
+    assert notes["record without tx_id, client or method"] == ["anon"]
+    assert notes["block without an audit entry of the same id that names a rule"] == ["noaudit", "otherid"]
+    out, failed = a.report("run", c, notes, 1)
+    assert failed and out[0].endswith("event lines that are not valid JSON 1")
+
+
+def test_coverage_reads_events_and_audit_files(tmp_path):
+    a = load("step29_audit_coverage")
+    ev = tmp_path / "events.jsonl"
+    ev.write_text(json.dumps(_ev("x", "block", 403)) + "\n" + '{"sample_id":"\\x80"}' + "\n\n")
+    events, bad = a.read_events(str(ev))
+    assert len(events) == 1 and bad == 1
+    au = tmp_path / "audit.log"
+    entry = {"transaction": {"id": "0123456789abcdef01234567",
+                             "request": {"headers": {"x-kortex-sample-id": ["x"]}}},
+             "messages": [{"error_message": '[file "f"] [id "941100"] [msg "m"]'},
+                          {"error_message": '[id "949110"]'}]}
+    au.write_text("noise line\n" + json.dumps(entry) + "\n")
+    assert dict(a.read_audit(str(au))) == {"x": [("0123456789abcdef01234567", 2)]}
+    resp = tmp_path / "responses.jsonl"
+    resp.write_text(json.dumps(_resp("x", 403, "block")) + "\n")
+    assert a.main(["--responses", str(resp), "--events", str(ev), "--audit-log", str(au), "--name", "t"]) == 1
+    ev.write_text(json.dumps(_ev("x", "block", 403)) + "\n")
+    assert a.main(["--responses", str(resp), "--events", str(ev), "--audit-log", str(au), "--name", "t"]) == 0

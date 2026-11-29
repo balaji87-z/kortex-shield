@@ -1,0 +1,217 @@
+# Step-29: attacks-xmlattr-v0 and benign-hard-xml-v0 on the engine, blocking, PL1 and PL2, in-process and worker, KORTEX_XML_ATTR_INSPECT = off on
+== 2026-11-29T04:17:30Z, macOS 27.0 Darwin 27.0.0 arm64, go version go1.27.4 darwin/arm64, Python 3.15.2, load at start: load averages: 3.86 4.30 4.32
+== git 3ea49115834adc1b77b532fe9a974d8558bbfea9, tracked paths changed under engine/: 0
+== coraza module of engine/: github.com/corazawaf/coraza/v3 v3.8.1 => ./third_party/coraza-v3.8.1-kortex
+== manifest data/attacks-xmlattr-v0/manifest.jsonl sha256 3dcc81093a403e2a4f43d256d576d667672948a928fe6c8c8180716c252ded3c (frozen: 3dcc81093a403e2a4f43d256d576d667672948a928fe6c8c8180716c252ded3c), 80 requests
+== manifest data/benign-hard-xml-v0/manifest.jsonl sha256 9249173990e70d4ec072cd7f8e85cfa2a49200ee812ac6ad4ea0935780d0761b (frozen: 9249173990e70d4ec072cd7f8e85cfa2a49200ee812ac6ad4ea0935780d0761b), 53 requests
+== engine binary sha256 d6c92ec8d9a85c89b18bf1e2ab3ae6134f2e794caa17f4600450975c522bed76 built from 3ea49115834adc1b77b532fe9a974d8558bbfea9 with go version go1.27.4 darwin/arm64
+== attacks-xmlattr-v0-inprocess-pl1-xmlattr-off rule29 2026-11-29T04:17:32Z load: load averages: 3.86 4.30 4.32: {"backend_url":"http://127.0.0.1:13004","rule_engine":"On","blocking_paranoia":1,"detection_paranoia":1,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8097","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-attacks-xmlattr-v0-inprocess-pl1-xmlattr-off.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-attacks-xmlattr-v0-inprocess-pl1-xmlattr-off.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":false,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":false,"fail_mode":"closed","test_fault":false}
+== attacks-xmlattr-v0-inprocess-pl1-xmlattr-off stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":0,"busy":0,"spares":0,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== attacks-xmlattr-v0-inprocess-pl1-xmlattr-off kortex_eval.crs_audit and kortex_eval.outcome (blocking) output:
+crs_audit: 39 audit entr(ies) -> out/s29-xml-attacks-xmlattr-v0-inprocess-pl1-xmlattr-off/audit.jsonl
+waf_block: 39
+waf_pass: 41
+docs/logs/runs/s29-xml/attacks-xmlattr-v0-inprocess-pl1-xmlattr-off/audit.index.jsonl: 39 records, 39 with a body, 5931 body bytes in the source
+== attacks-xmlattr-v0-inprocess-pl1-xmlattr-off events: 82 events {'block': 39, 'mode': 1, 'pass': 42}; compressed-body events 0 {}; framing events 0 {}; kept 1
+== attacks-xmlattr-v0-worker-pl1-xmlattr-off rule29 2026-11-29T04:17:34Z load: load averages: 3.87 4.29 4.31: {"backend_url":"http://127.0.0.1:13004","rule_engine":"On","blocking_paranoia":1,"detection_paranoia":1,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8098","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-attacks-xmlattr-v0-worker-pl1-xmlattr-off.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-attacks-xmlattr-v0-worker-pl1-xmlattr-off.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":true,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":false,"fail_mode":"closed","test_fault":false}
+== attacks-xmlattr-v0-worker-pl1-xmlattr-off stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":4,"busy":0,"spares":4,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== attacks-xmlattr-v0-worker-pl1-xmlattr-off kortex_eval.crs_audit and kortex_eval.outcome (blocking) output:
+crs_audit: 39 audit entr(ies) -> out/s29-xml-attacks-xmlattr-v0-worker-pl1-xmlattr-off/audit.jsonl
+waf_block: 39
+waf_pass: 41
+docs/logs/runs/s29-xml/attacks-xmlattr-v0-worker-pl1-xmlattr-off/audit.index.jsonl: 39 records, 39 with a body, 5931 body bytes in the source
+== attacks-xmlattr-v0-worker-pl1-xmlattr-off events: 82 events {'block': 39, 'mode': 1, 'pass': 42}; compressed-body events 0 {}; framing events 0 {}; kept 1
+== diff attacks-xmlattr-v0 PL1 xmlattr-off (a=inprocess b=worker):
+samples compared: 80 (a=80 b=80 only-a=0 only-b=0)
+status counts a: {200: 41, 403: 39}
+status counts b: {200: 41, 403: 39}
+status diffs: 0
+no status in a (counted as error): 0
+no status in b (counted as error): 0
+worst-case set a: 39/80 (error=0 blocked=39 deny_status=0 inconsistent=0 fail_closed_413=0 fail_closed_415=0 fail_closed_400=0 fail_closed_503_timeout=0 fail_closed_503_overload=0)
+worst-case set b: 39/80 (error=0 blocked=39 deny_status=0 inconsistent=0 fail_closed_413=0 fail_closed_415=0 fail_closed_400=0 fail_closed_503_timeout=0 fail_closed_503_overload=0)
+worst-case set diffs: 0 (only-a 0 only-b 0)
+== benign-hard-xml-v0-inprocess-pl1-xmlattr-off rule29 2026-11-29T04:17:36Z load: load averages: 3.87 4.29 4.31: {"backend_url":"http://127.0.0.1:13004","rule_engine":"On","blocking_paranoia":1,"detection_paranoia":1,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8097","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-hard-xml-v0-inprocess-pl1-xmlattr-off.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-hard-xml-v0-inprocess-pl1-xmlattr-off.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":false,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":false,"fail_mode":"closed","test_fault":false}
+== benign-hard-xml-v0-inprocess-pl1-xmlattr-off stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":0,"busy":0,"spares":0,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== benign-hard-xml-v0-inprocess-pl1-xmlattr-off kortex_eval.crs_audit and kortex_eval.outcome (blocking) output:
+crs_audit: 2 audit entr(ies) -> out/s29-xml-benign-hard-xml-v0-inprocess-pl1-xmlattr-off/audit.jsonl
+waf_block: 2
+waf_pass: 51
+docs/logs/runs/s29-xml/benign-hard-xml-v0-inprocess-pl1-xmlattr-off/audit.index.jsonl: 2 records, 2 with a body, 959 body bytes in the source
+== benign-hard-xml-v0-inprocess-pl1-xmlattr-off events: 55 events {'block': 2, 'mode': 1, 'pass': 52}; compressed-body events 0 {}; framing events 0 {}; kept 1
+== benign-hard-xml-v0-worker-pl1-xmlattr-off rule29 2026-11-29T04:17:38Z load: load averages: 3.80 4.27 4.31: {"backend_url":"http://127.0.0.1:13004","rule_engine":"On","blocking_paranoia":1,"detection_paranoia":1,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8098","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-hard-xml-v0-worker-pl1-xmlattr-off.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-hard-xml-v0-worker-pl1-xmlattr-off.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":true,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":false,"fail_mode":"closed","test_fault":false}
+== benign-hard-xml-v0-worker-pl1-xmlattr-off stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":4,"busy":0,"spares":4,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== benign-hard-xml-v0-worker-pl1-xmlattr-off kortex_eval.crs_audit and kortex_eval.outcome (blocking) output:
+crs_audit: 2 audit entr(ies) -> out/s29-xml-benign-hard-xml-v0-worker-pl1-xmlattr-off/audit.jsonl
+waf_block: 2
+waf_pass: 51
+docs/logs/runs/s29-xml/benign-hard-xml-v0-worker-pl1-xmlattr-off/audit.index.jsonl: 2 records, 2 with a body, 959 body bytes in the source
+== benign-hard-xml-v0-worker-pl1-xmlattr-off events: 55 events {'block': 2, 'mode': 1, 'pass': 52}; compressed-body events 0 {}; framing events 0 {}; kept 1
+== diff benign-hard-xml-v0 PL1 xmlattr-off (a=inprocess b=worker):
+samples compared: 53 (a=53 b=53 only-a=0 only-b=0)
+status counts a: {200: 51, 403: 2}
+status counts b: {200: 51, 403: 2}
+status diffs: 0
+no status in a (counted as error): 0
+no status in b (counted as error): 0
+worst-case set a: 2/53 (error=0 blocked=2 deny_status=0 inconsistent=0 fail_closed_413=0 fail_closed_415=0 fail_closed_400=0 fail_closed_503_timeout=0 fail_closed_503_overload=0)
+worst-case set b: 2/53 (error=0 blocked=2 deny_status=0 inconsistent=0 fail_closed_413=0 fail_closed_415=0 fail_closed_400=0 fail_closed_503_timeout=0 fail_closed_503_overload=0)
+worst-case set diffs: 0 (only-a 0 only-b 0)
+== attacks-xmlattr-v0-inprocess-pl2-xmlattr-off rule29 2026-11-29T04:17:40Z load: load averages: 3.80 4.27 4.31: {"backend_url":"http://127.0.0.1:13004","rule_engine":"On","blocking_paranoia":2,"detection_paranoia":2,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8097","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-attacks-xmlattr-v0-inprocess-pl2-xmlattr-off.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-attacks-xmlattr-v0-inprocess-pl2-xmlattr-off.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":false,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":false,"fail_mode":"closed","test_fault":false}
+== attacks-xmlattr-v0-inprocess-pl2-xmlattr-off stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":0,"busy":0,"spares":0,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== attacks-xmlattr-v0-inprocess-pl2-xmlattr-off kortex_eval.crs_audit and kortex_eval.outcome (blocking) output:
+crs_audit: 42 audit entr(ies) -> out/s29-xml-attacks-xmlattr-v0-inprocess-pl2-xmlattr-off/audit.jsonl
+waf_block: 42
+waf_pass: 38
+docs/logs/runs/s29-xml/attacks-xmlattr-v0-inprocess-pl2-xmlattr-off/audit.index.jsonl: 42 records, 42 with a body, 6265 body bytes in the source
+== attacks-xmlattr-v0-inprocess-pl2-xmlattr-off events: 82 events {'block': 42, 'mode': 1, 'pass': 39}; compressed-body events 0 {}; framing events 0 {}; kept 1
+== attacks-xmlattr-v0-worker-pl2-xmlattr-off rule29 2026-11-29T04:17:42Z load: load averages: 3.66 4.23 4.29: {"backend_url":"http://127.0.0.1:13004","rule_engine":"On","blocking_paranoia":2,"detection_paranoia":2,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8098","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-attacks-xmlattr-v0-worker-pl2-xmlattr-off.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-attacks-xmlattr-v0-worker-pl2-xmlattr-off.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":true,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":false,"fail_mode":"closed","test_fault":false}
+== attacks-xmlattr-v0-worker-pl2-xmlattr-off stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":4,"busy":0,"spares":4,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== attacks-xmlattr-v0-worker-pl2-xmlattr-off kortex_eval.crs_audit and kortex_eval.outcome (blocking) output:
+crs_audit: 42 audit entr(ies) -> out/s29-xml-attacks-xmlattr-v0-worker-pl2-xmlattr-off/audit.jsonl
+waf_block: 42
+waf_pass: 38
+docs/logs/runs/s29-xml/attacks-xmlattr-v0-worker-pl2-xmlattr-off/audit.index.jsonl: 42 records, 42 with a body, 6265 body bytes in the source
+== attacks-xmlattr-v0-worker-pl2-xmlattr-off events: 82 events {'block': 42, 'mode': 1, 'pass': 39}; compressed-body events 0 {}; framing events 0 {}; kept 1
+== diff attacks-xmlattr-v0 PL2 xmlattr-off (a=inprocess b=worker):
+samples compared: 80 (a=80 b=80 only-a=0 only-b=0)
+status counts a: {200: 38, 403: 42}
+status counts b: {200: 38, 403: 42}
+status diffs: 0
+no status in a (counted as error): 0
+no status in b (counted as error): 0
+worst-case set a: 42/80 (error=0 blocked=42 deny_status=0 inconsistent=0 fail_closed_413=0 fail_closed_415=0 fail_closed_400=0 fail_closed_503_timeout=0 fail_closed_503_overload=0)
+worst-case set b: 42/80 (error=0 blocked=42 deny_status=0 inconsistent=0 fail_closed_413=0 fail_closed_415=0 fail_closed_400=0 fail_closed_503_timeout=0 fail_closed_503_overload=0)
+worst-case set diffs: 0 (only-a 0 only-b 0)
+== benign-hard-xml-v0-inprocess-pl2-xmlattr-off rule29 2026-11-29T04:17:44Z load: load averages: 3.66 4.23 4.29: {"backend_url":"http://127.0.0.1:13004","rule_engine":"On","blocking_paranoia":2,"detection_paranoia":2,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8097","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-hard-xml-v0-inprocess-pl2-xmlattr-off.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-hard-xml-v0-inprocess-pl2-xmlattr-off.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":false,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":false,"fail_mode":"closed","test_fault":false}
+== benign-hard-xml-v0-inprocess-pl2-xmlattr-off stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":0,"busy":0,"spares":0,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== benign-hard-xml-v0-inprocess-pl2-xmlattr-off kortex_eval.crs_audit and kortex_eval.outcome (blocking) output:
+crs_audit: 6 audit entr(ies) -> out/s29-xml-benign-hard-xml-v0-inprocess-pl2-xmlattr-off/audit.jsonl
+waf_block: 6
+waf_pass: 47
+docs/logs/runs/s29-xml/benign-hard-xml-v0-inprocess-pl2-xmlattr-off/audit.index.jsonl: 6 records, 6 with a body, 3631 body bytes in the source
+== benign-hard-xml-v0-inprocess-pl2-xmlattr-off events: 55 events {'block': 6, 'mode': 1, 'pass': 48}; compressed-body events 0 {}; framing events 0 {}; kept 1
+== benign-hard-xml-v0-worker-pl2-xmlattr-off rule29 2026-11-29T04:17:47Z load: load averages: 3.66 4.23 4.29: {"backend_url":"http://127.0.0.1:13004","rule_engine":"On","blocking_paranoia":2,"detection_paranoia":2,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8098","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-hard-xml-v0-worker-pl2-xmlattr-off.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-hard-xml-v0-worker-pl2-xmlattr-off.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":true,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":false,"fail_mode":"closed","test_fault":false}
+== benign-hard-xml-v0-worker-pl2-xmlattr-off stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":4,"busy":0,"spares":4,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== benign-hard-xml-v0-worker-pl2-xmlattr-off kortex_eval.crs_audit and kortex_eval.outcome (blocking) output:
+crs_audit: 6 audit entr(ies) -> out/s29-xml-benign-hard-xml-v0-worker-pl2-xmlattr-off/audit.jsonl
+waf_block: 6
+waf_pass: 47
+docs/logs/runs/s29-xml/benign-hard-xml-v0-worker-pl2-xmlattr-off/audit.index.jsonl: 6 records, 6 with a body, 3631 body bytes in the source
+== benign-hard-xml-v0-worker-pl2-xmlattr-off events: 55 events {'block': 6, 'mode': 1, 'pass': 48}; compressed-body events 0 {}; framing events 0 {}; kept 1
+== diff benign-hard-xml-v0 PL2 xmlattr-off (a=inprocess b=worker):
+samples compared: 53 (a=53 b=53 only-a=0 only-b=0)
+status counts a: {200: 47, 403: 6}
+status counts b: {200: 47, 403: 6}
+status diffs: 0
+no status in a (counted as error): 0
+no status in b (counted as error): 0
+worst-case set a: 6/53 (error=0 blocked=6 deny_status=0 inconsistent=0 fail_closed_413=0 fail_closed_415=0 fail_closed_400=0 fail_closed_503_timeout=0 fail_closed_503_overload=0)
+worst-case set b: 6/53 (error=0 blocked=6 deny_status=0 inconsistent=0 fail_closed_413=0 fail_closed_415=0 fail_closed_400=0 fail_closed_503_timeout=0 fail_closed_503_overload=0)
+worst-case set diffs: 0 (only-a 0 only-b 0)
+== attacks-xmlattr-v0-inprocess-pl1-xmlattr-on rule29 2026-11-29T04:17:49Z load: load averages: 3.92 4.28 4.31: {"backend_url":"http://127.0.0.1:13004","rule_engine":"On","blocking_paranoia":1,"detection_paranoia":1,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8097","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-attacks-xmlattr-v0-inprocess-pl1-xmlattr-on.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-attacks-xmlattr-v0-inprocess-pl1-xmlattr-on.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":false,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":true,"fail_mode":"closed","test_fault":false}
+== attacks-xmlattr-v0-inprocess-pl1-xmlattr-on stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":0,"busy":0,"spares":0,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== attacks-xmlattr-v0-inprocess-pl1-xmlattr-on kortex_eval.crs_audit and kortex_eval.outcome (blocking) output:
+crs_audit: 72 audit entr(ies) -> out/s29-xml-attacks-xmlattr-v0-inprocess-pl1-xmlattr-on/audit.jsonl
+waf_block: 72
+waf_pass: 8
+docs/logs/runs/s29-xml/attacks-xmlattr-v0-inprocess-pl1-xmlattr-on/audit.index.jsonl: 72 records, 72 with a body, 11844 body bytes in the source
+== attacks-xmlattr-v0-inprocess-pl1-xmlattr-on events: 82 events {'block': 72, 'mode': 1, 'pass': 9}; compressed-body events 0 {}; framing events 0 {}; kept 1
+== attacks-xmlattr-v0-worker-pl1-xmlattr-on rule29 2026-11-29T04:17:51Z load: load averages: 3.92 4.28 4.31: {"backend_url":"http://127.0.0.1:13004","rule_engine":"On","blocking_paranoia":1,"detection_paranoia":1,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8098","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-attacks-xmlattr-v0-worker-pl1-xmlattr-on.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-attacks-xmlattr-v0-worker-pl1-xmlattr-on.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":true,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":true,"fail_mode":"closed","test_fault":false}
+== attacks-xmlattr-v0-worker-pl1-xmlattr-on stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":4,"busy":0,"spares":4,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== attacks-xmlattr-v0-worker-pl1-xmlattr-on kortex_eval.crs_audit and kortex_eval.outcome (blocking) output:
+crs_audit: 72 audit entr(ies) -> out/s29-xml-attacks-xmlattr-v0-worker-pl1-xmlattr-on/audit.jsonl
+waf_block: 72
+waf_pass: 8
+docs/logs/runs/s29-xml/attacks-xmlattr-v0-worker-pl1-xmlattr-on/audit.index.jsonl: 72 records, 72 with a body, 11844 body bytes in the source
+== attacks-xmlattr-v0-worker-pl1-xmlattr-on events: 82 events {'block': 72, 'mode': 1, 'pass': 9}; compressed-body events 0 {}; framing events 0 {}; kept 1
+== diff attacks-xmlattr-v0 PL1 xmlattr-on (a=inprocess b=worker):
+samples compared: 80 (a=80 b=80 only-a=0 only-b=0)
+status counts a: {200: 8, 403: 72}
+status counts b: {200: 8, 403: 72}
+status diffs: 0
+no status in a (counted as error): 0
+no status in b (counted as error): 0
+worst-case set a: 72/80 (error=0 blocked=72 deny_status=0 inconsistent=0 fail_closed_413=0 fail_closed_415=0 fail_closed_400=0 fail_closed_503_timeout=0 fail_closed_503_overload=0)
+worst-case set b: 72/80 (error=0 blocked=72 deny_status=0 inconsistent=0 fail_closed_413=0 fail_closed_415=0 fail_closed_400=0 fail_closed_503_timeout=0 fail_closed_503_overload=0)
+worst-case set diffs: 0 (only-a 0 only-b 0)
+== benign-hard-xml-v0-inprocess-pl1-xmlattr-on rule29 2026-11-29T04:17:53Z load: load averages: 3.85 4.26 4.30: {"backend_url":"http://127.0.0.1:13004","rule_engine":"On","blocking_paranoia":1,"detection_paranoia":1,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8097","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-hard-xml-v0-inprocess-pl1-xmlattr-on.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-hard-xml-v0-inprocess-pl1-xmlattr-on.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":false,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":true,"fail_mode":"closed","test_fault":false}
+== benign-hard-xml-v0-inprocess-pl1-xmlattr-on stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":0,"busy":0,"spares":0,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== benign-hard-xml-v0-inprocess-pl1-xmlattr-on kortex_eval.crs_audit and kortex_eval.outcome (blocking) output:
+crs_audit: 19 audit entr(ies) -> out/s29-xml-benign-hard-xml-v0-inprocess-pl1-xmlattr-on/audit.jsonl
+waf_block: 19
+waf_pass: 34
+docs/logs/runs/s29-xml/benign-hard-xml-v0-inprocess-pl1-xmlattr-on/audit.index.jsonl: 19 records, 19 with a body, 8578 body bytes in the source
+== benign-hard-xml-v0-inprocess-pl1-xmlattr-on events: 55 events {'block': 19, 'mode': 1, 'pass': 35}; compressed-body events 0 {}; framing events 0 {}; kept 1
+== benign-hard-xml-v0-worker-pl1-xmlattr-on rule29 2026-11-29T04:17:55Z load: load averages: 3.85 4.26 4.30: {"backend_url":"http://127.0.0.1:13004","rule_engine":"On","blocking_paranoia":1,"detection_paranoia":1,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8098","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-hard-xml-v0-worker-pl1-xmlattr-on.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-hard-xml-v0-worker-pl1-xmlattr-on.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":true,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":true,"fail_mode":"closed","test_fault":false}
+== benign-hard-xml-v0-worker-pl1-xmlattr-on stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":4,"busy":0,"spares":4,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== benign-hard-xml-v0-worker-pl1-xmlattr-on kortex_eval.crs_audit and kortex_eval.outcome (blocking) output:
+crs_audit: 19 audit entr(ies) -> out/s29-xml-benign-hard-xml-v0-worker-pl1-xmlattr-on/audit.jsonl
+waf_block: 19
+waf_pass: 34
+docs/logs/runs/s29-xml/benign-hard-xml-v0-worker-pl1-xmlattr-on/audit.index.jsonl: 19 records, 19 with a body, 8578 body bytes in the source
+== benign-hard-xml-v0-worker-pl1-xmlattr-on events: 55 events {'block': 19, 'mode': 1, 'pass': 35}; compressed-body events 0 {}; framing events 0 {}; kept 1
+== diff benign-hard-xml-v0 PL1 xmlattr-on (a=inprocess b=worker):
+samples compared: 53 (a=53 b=53 only-a=0 only-b=0)
+status counts a: {200: 34, 403: 19}
+status counts b: {200: 34, 403: 19}
+status diffs: 0
+no status in a (counted as error): 0
+no status in b (counted as error): 0
+worst-case set a: 19/53 (error=0 blocked=19 deny_status=0 inconsistent=0 fail_closed_413=0 fail_closed_415=0 fail_closed_400=0 fail_closed_503_timeout=0 fail_closed_503_overload=0)
+worst-case set b: 19/53 (error=0 blocked=19 deny_status=0 inconsistent=0 fail_closed_413=0 fail_closed_415=0 fail_closed_400=0 fail_closed_503_timeout=0 fail_closed_503_overload=0)
+worst-case set diffs: 0 (only-a 0 only-b 0)
+== attacks-xmlattr-v0-inprocess-pl2-xmlattr-on rule29 2026-11-29T04:17:57Z load: load averages: 3.78 4.24 4.29: {"backend_url":"http://127.0.0.1:13004","rule_engine":"On","blocking_paranoia":2,"detection_paranoia":2,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8097","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-attacks-xmlattr-v0-inprocess-pl2-xmlattr-on.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-attacks-xmlattr-v0-inprocess-pl2-xmlattr-on.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":false,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":true,"fail_mode":"closed","test_fault":false}
+== attacks-xmlattr-v0-inprocess-pl2-xmlattr-on stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":0,"busy":0,"spares":0,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== attacks-xmlattr-v0-inprocess-pl2-xmlattr-on kortex_eval.crs_audit and kortex_eval.outcome (blocking) output:
+crs_audit: 78 audit entr(ies) -> out/s29-xml-attacks-xmlattr-v0-inprocess-pl2-xmlattr-on/audit.jsonl
+waf_block: 78
+waf_pass: 2
+docs/logs/runs/s29-xml/attacks-xmlattr-v0-inprocess-pl2-xmlattr-on/audit.index.jsonl: 78 records, 78 with a body, 12574 body bytes in the source
+== attacks-xmlattr-v0-inprocess-pl2-xmlattr-on events: 82 events {'block': 78, 'mode': 1, 'pass': 3}; compressed-body events 0 {}; framing events 0 {}; kept 1
+== attacks-xmlattr-v0-worker-pl2-xmlattr-on rule29 2026-11-29T04:17:59Z load: load averages: 3.78 4.24 4.29: {"backend_url":"http://127.0.0.1:13004","rule_engine":"On","blocking_paranoia":2,"detection_paranoia":2,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8098","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-attacks-xmlattr-v0-worker-pl2-xmlattr-on.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-attacks-xmlattr-v0-worker-pl2-xmlattr-on.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":true,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":true,"fail_mode":"closed","test_fault":false}
+== attacks-xmlattr-v0-worker-pl2-xmlattr-on stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":4,"busy":0,"spares":4,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== attacks-xmlattr-v0-worker-pl2-xmlattr-on kortex_eval.crs_audit and kortex_eval.outcome (blocking) output:
+crs_audit: 78 audit entr(ies) -> out/s29-xml-attacks-xmlattr-v0-worker-pl2-xmlattr-on/audit.jsonl
+waf_block: 78
+waf_pass: 2
+docs/logs/runs/s29-xml/attacks-xmlattr-v0-worker-pl2-xmlattr-on/audit.index.jsonl: 78 records, 78 with a body, 12574 body bytes in the source
+== attacks-xmlattr-v0-worker-pl2-xmlattr-on events: 82 events {'block': 78, 'mode': 1, 'pass': 3}; compressed-body events 0 {}; framing events 0 {}; kept 1
+== diff attacks-xmlattr-v0 PL2 xmlattr-on (a=inprocess b=worker):
+samples compared: 80 (a=80 b=80 only-a=0 only-b=0)
+status counts a: {200: 2, 403: 78}
+status counts b: {200: 2, 403: 78}
+status diffs: 0
+no status in a (counted as error): 0
+no status in b (counted as error): 0
+worst-case set a: 78/80 (error=0 blocked=78 deny_status=0 inconsistent=0 fail_closed_413=0 fail_closed_415=0 fail_closed_400=0 fail_closed_503_timeout=0 fail_closed_503_overload=0)
+worst-case set b: 78/80 (error=0 blocked=78 deny_status=0 inconsistent=0 fail_closed_413=0 fail_closed_415=0 fail_closed_400=0 fail_closed_503_timeout=0 fail_closed_503_overload=0)
+worst-case set diffs: 0 (only-a 0 only-b 0)
+== benign-hard-xml-v0-inprocess-pl2-xmlattr-on rule29 2026-11-29T04:18:01Z load: load averages: 3.78 4.24 4.29: {"backend_url":"http://127.0.0.1:13004","rule_engine":"On","blocking_paranoia":2,"detection_paranoia":2,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8097","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-hard-xml-v0-inprocess-pl2-xmlattr-on.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-hard-xml-v0-inprocess-pl2-xmlattr-on.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":false,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":true,"fail_mode":"closed","test_fault":false}
+== benign-hard-xml-v0-inprocess-pl2-xmlattr-on stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":0,"busy":0,"spares":0,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== benign-hard-xml-v0-inprocess-pl2-xmlattr-on kortex_eval.crs_audit and kortex_eval.outcome (blocking) output:
+crs_audit: 24 audit entr(ies) -> out/s29-xml-benign-hard-xml-v0-inprocess-pl2-xmlattr-on/audit.jsonl
+waf_block: 24
+waf_pass: 29
+docs/logs/runs/s29-xml/benign-hard-xml-v0-inprocess-pl2-xmlattr-on/audit.index.jsonl: 24 records, 24 with a body, 11751 body bytes in the source
+== benign-hard-xml-v0-inprocess-pl2-xmlattr-on events: 55 events {'block': 24, 'mode': 1, 'pass': 30}; compressed-body events 0 {}; framing events 0 {}; kept 1
+== benign-hard-xml-v0-worker-pl2-xmlattr-on rule29 2026-11-29T04:18:03Z load: load averages: 3.80 4.23 4.29: {"backend_url":"http://127.0.0.1:13004","rule_engine":"On","blocking_paranoia":2,"detection_paranoia":2,"max_body_bytes":13107200,"max_inspected_bytes":131072,"engine_time_budget_ms":2000,"rules_dir":"/Users/ivan/work/kortex-shield-work/engine/crs","listen_addr":"127.0.0.1:8098","events_file":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-hard-xml-v0-worker-pl2-xmlattr-on.events.jsonl","audit_log":"/Users/ivan/work/kortex-shield-work/out/s22-s29-benign-hard-xml-v0-worker-pl2-xmlattr-on.audit.log","allowed_methods":"GET HEAD POST OPTIONS","max_inflight_body":8,"max_inflight_body_large":2,"body_lane_threshold":65536,"worker_mode":true,"client_max_inflight":0,"client_max_inflight_small":4,"client_max_inflight_large":1,"request_body_target_updates":165,"error_log":"","crs_test_setup":false,"head_timeout_ms":30000,"max_pending_heads":256,"xml_attr_inspect":true,"fail_mode":"closed","test_fault":false}
+== benign-hard-xml-v0-worker-pl2-xmlattr-on stats after run: {"inflight_small":0,"inflight_large":0,"abandoned_running":0,"kills":0,"overloads":0,"refused_before_inspection":0,"penalised_clients":0,"client_inflight_small":0,"client_inflight_large":0,"workers":{"pool":4,"busy":0,"spares":4,"recycled":0,"spawning":0,"deaths":0},"pending_heads":0}
+== benign-hard-xml-v0-worker-pl2-xmlattr-on kortex_eval.crs_audit and kortex_eval.outcome (blocking) output:
+crs_audit: 24 audit entr(ies) -> out/s29-xml-benign-hard-xml-v0-worker-pl2-xmlattr-on/audit.jsonl
+waf_block: 24
+waf_pass: 29
+docs/logs/runs/s29-xml/benign-hard-xml-v0-worker-pl2-xmlattr-on/audit.index.jsonl: 24 records, 24 with a body, 11751 body bytes in the source
+== benign-hard-xml-v0-worker-pl2-xmlattr-on events: 55 events {'block': 24, 'mode': 1, 'pass': 30}; compressed-body events 0 {}; framing events 0 {}; kept 1
+== diff benign-hard-xml-v0 PL2 xmlattr-on (a=inprocess b=worker):
+samples compared: 53 (a=53 b=53 only-a=0 only-b=0)
+status counts a: {200: 29, 403: 24}
+status counts b: {200: 29, 403: 24}
+status diffs: 0
+no status in a (counted as error): 0
+no status in b (counted as error): 0
+worst-case set a: 24/53 (error=0 blocked=24 deny_status=0 inconsistent=0 fail_closed_413=0 fail_closed_415=0 fail_closed_400=0 fail_closed_503_timeout=0 fail_closed_503_overload=0)
+worst-case set b: 24/53 (error=0 blocked=24 deny_status=0 inconsistent=0 fail_closed_413=0 fail_closed_415=0 fail_closed_400=0 fail_closed_503_timeout=0 fail_closed_503_overload=0)
+worst-case set diffs: 0 (only-a 0 only-b 0)
+== load at end: load averages: 3.80 4.23 4.29
+S29-XML-DATASETS-DONE

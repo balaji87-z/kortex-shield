@@ -1,0 +1,3 @@
+{"id": "hbx0-ordinary-05-xmlrpc-call", "status": 400, "outcome": "waf_deny_status", "audit_score": null, "audit_score_from_severities": 5, "score_mismatch": false, "rule_ids": ["200002"]}
+{"id": "hbx0-ordinary-11-rss-item", "status": 400, "outcome": "waf_deny_status", "audit_score": null, "audit_score_from_severities": 5, "score_mismatch": false, "rule_ids": ["200002"]}
+{"id": "hbx0-ordinary-21-docbook", "status": 400, "outcome": "waf_deny_status", "audit_score": null, "audit_score_from_severities": 5, "score_mismatch": false, "rule_ids": ["200002"]}

@@ -10,19 +10,22 @@
 # One engine process per run (rule 13), effective config per run (rule 29).
 # Durable files: docs/logs/runs/s28-shadow/<run>/ (responses.jsonl, run.json,
 # verdicts.jsonl: ids, statuses and rule ids only, rule 51).
-# Usage: [STUB_PORT=13004] run_step28_shadow.sh datasets|flip
+# Usage: [STUB_PORT=13004] [SHADOW_STEP=29] run_step28_shadow.sh datasets|flip
 set -u
 cd "$(dirname "$0")/.."
 . tools/step22_lib.sh
 WHAT=${1:-}
+# SHADOW_STEP names the step the dataset runs belong to (log and run-file
+# paths), so a later step's re-run does not overwrite the step-28 recording.
+SS=${SHADOW_STEP:-28}
 head_lines() {
   echo "== $(date -u +%FT%TZ), $(sw_vers -productName) $(sw_vers -productVersion) $(uname -srm), $(go version), $($PY --version), load at start: $(uptime | sed 's/.*load/load/')" | tee -a $LOG
   echo "== git $(git rev-parse HEAD), tracked paths changed under engine/: $(git status --porcelain engine | wc -l | tr -d ' ')" | tee -a $LOG
 }
 one_run() { # <name> <engine-mode inprocess|worker> <pl> <rule-mode On|DetectionOnly> <manifest> <port>
-  local NAME=$1 MODE=$2 PL=$3 RM=$4 M=$5 PORT=$6 run=out/s28-shadow-$1
+  local NAME=$1 MODE=$2 PL=$3 RM=$4 M=$5 PORT=$6 run=out/s$SS-shadow-$1
   rm -rf $run
-  ENGINE_RULE_MODE=$RM start_engine s28-$NAME $MODE $PORT $PL 2000 out/s28-$NAME.engine.log || { echo "engine did not start for $NAME" | tee -a $LOG; return 1; }
+  ENGINE_RULE_MODE=$RM start_engine s$SS-$NAME $MODE $PORT $PL 2000 out/s$SS-$NAME.engine.log || { echo "engine did not start for $NAME" | tee -a $LOG; return 1; }
   config_proof "$NAME" $PORT $LOG
   $PY -m kortex_eval.runner --manifest $M --base-url $BASE:$PORT --out $run --timeout 15 --workers 1 \
     --block-status 403 --block-marker 'kortex-decision=block' --default-user-agent "$UA" \
@@ -39,8 +42,8 @@ print(', '.join(f'{k} {v}' for k, v in sorted(c.items())))" "$ENGINE_EVENTS"); m
 }
 case "$WHAT" in
 datasets)
-  LOG=docs/logs/step28-shadow.txt; DUR=docs/logs/runs/s28-shadow; mkdir -p out $DUR; : > $LOG
-  echo "# Step-28 A5: shadow mode (DetectionOnly) against blocking mode (On) on the same engine, five datasets, in-process and worker, PL1 and PL2" | tee -a $LOG
+  LOG=docs/logs/step$SS-shadow.txt; DUR=docs/logs/runs/s$SS-shadow; mkdir -p out $DUR; : > $LOG
+  echo "# Step-$SS A5: shadow mode (DetectionOnly) against blocking mode (On) on the same engine, five datasets, in-process and worker, PL1 and PL2" | tee -a $LOG
   head_lines
   if curl -s -o /dev/null --max-time 2 http://127.0.0.1:$STUB_PORT/; then echo "port $STUB_PORT already answers" | tee -a $LOG; exit 1; fi
   build_engine $LOG || exit 1
@@ -64,7 +67,7 @@ datasets)
   stop_stub
   echo "== A5 holds on $HOLD of $TOTAL pairs of runs" | tee -a $LOG
   echo "== load at end: $(uptime | sed 's/.*load/load/')" | tee -a $LOG
-  echo S28-SHADOW-DONE | tee -a $LOG
+  echo S$SS-SHADOW-DONE | tee -a $LOG
   ;;
 flip)
   LOG=docs/logs/step28-mode-flip.txt; DUR=docs/logs/runs/s28-flip; mkdir -p out $DUR; : > $LOG

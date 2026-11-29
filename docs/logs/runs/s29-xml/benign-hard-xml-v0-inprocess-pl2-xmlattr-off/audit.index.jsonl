@@ -1,0 +1,6 @@
+{"sample_id": "hbx0-codelike-10-jsp-el-template", "content_type": "application/xml", "body_bytes": 434, "status": 0, "rule_ids": ["933135", "949110"]}
+{"sample_id": "hbx0-ordinary-03-soap11-wssecurity", "content_type": "text/xml", "body_bytes": 967, "status": 0, "rule_ids": ["942120", "949110"]}
+{"sample_id": "hbx0-ordinary-17-kml-placemark", "content_type": "application/xml", "body_bytes": 474, "status": 0, "rule_ids": ["942200", "949110"]}
+{"sample_id": "hbx0-ordinary-24-ant-build", "content_type": "application/xml", "body_bytes": 525, "status": 0, "rule_ids": ["933135", "949110"]}
+{"sample_id": "hbx0-ordinary-36-webxml", "content_type": "application/xml", "body_bytes": 598, "status": 0, "rule_ids": ["942440", "949110"]}
+{"sample_id": "hbx0-ordinary-37-tei-text", "content_type": "application/xml", "body_bytes": 633, "status": 0, "rule_ids": ["942200", "949110"]}

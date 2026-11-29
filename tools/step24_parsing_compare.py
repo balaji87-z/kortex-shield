@@ -7,7 +7,8 @@ answer (status, kortex decision, forwarded or not, events) and in the
 disagreement classes against each backend. Counts and case ids only: the
 cases are chosen, so nothing here is a rate (rule 35).
 
-Usage: step24_parsing_compare.py BEFORE/results.jsonl AFTER/results.jsonl
+Usage: step24_parsing_compare.py [--status] BEFORE/results.jsonl AFTER/results.jsonl
+       --status  compare status, marker and forwarded only, not event reasons
 """
 import collections
 import json
@@ -23,12 +24,20 @@ def load(path):
     return rows
 
 
+# --status: compare status, marker and forwarded only. An event reason of a
+# block is the list of matched rule ids, which differs between two runs
+# whenever a setup rule is added, without the answer being any different.
+STATUS_ONLY = False
+
+
 def answer(eng):
     """One line for what the engine did with a case."""
     if eng.get("forwarded"):
         return "forwarded"
     reasons = sorted({e["reason"] for e in eng.get("events", []) if e.get("decision") == eng.get("decision")})
     marker = f"kortex-decision={eng['decision']}" if eng.get("decision") else "no marker"
+    if STATUS_ONLY:
+        return f"{eng.get('status')} {marker}, " + ("event" if reasons else "no event")
     event = f"event {', '.join(reasons)}" if reasons else "no event"
     return f"{eng.get('status')} {marker}, {event}"
 
@@ -63,7 +72,10 @@ def compare(before, after):
 
 
 def main(argv=None):
+    global STATUS_ONLY
     argv = sys.argv[1:] if argv is None else argv
+    STATUS_ONLY = "--status" in argv
+    argv = [a for a in argv if a != "--status"]
     if len(argv) != 2:
         print(__doc__)
         return 2

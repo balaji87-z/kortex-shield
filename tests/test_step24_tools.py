@@ -30,6 +30,19 @@ def test_answer_names_marker_and_event():
         "400 kortex-decision=framing, no event"
 
 
+def test_status_only_ignores_the_rule_list_of_a_block_event():
+    pc = load("step24_parsing_compare")
+    a = {"forwarded": False, "status": 403, "decision": "block", "events": [{"decision": "block", "reason": "rules=1,2"}]}
+    b = {"forwarded": False, "status": 403, "decision": "block", "events": [{"decision": "block", "reason": "rules=1,2,3"}]}
+    assert pc.answer(a) != pc.answer(b)
+    pc.STATUS_ONLY = True
+    try:
+        assert pc.answer(a) == pc.answer(b) == "403 kortex-decision=block, event"
+        assert pc.answer(dict(a, events=[])) == "403 kortex-decision=block, no event"
+    finally:
+        pc.STATUS_ONLY = False
+
+
 def test_compare_lists_changed_cases_and_silent_refusals(tmp_path):
     pc = load("step24_parsing_compare")
     fr = [{"decision": "framing", "reason": "parser:transfer-encoding"}]
