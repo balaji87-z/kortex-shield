@@ -1,0 +1,147 @@
+# step-29 A4: E74, E75, E76 before the engine changes (E77 is a guard), at 3ea49115834adc1b77b532fe9a974d8558bbfea9 plus engine/step29_test.go, 2026-11-29T04:21:40Z, go version go1.27.4 darwin/arm64
+$ cd engine && go test -count=1 -run 'TestE74|TestE75|TestE76|TestE77' -v .
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/pass
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/block-403
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/block-400-body-parse
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/framing
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/limit
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/content-encoding
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/timeout
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/overload
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/engine-failure
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/fail-open
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/backend-unreachable
+    step29_test.go:205: E74: body: want "502 kortex-decision=backend-error" in it, got "backend unreachable"
+    step29_test.go:207: E74: want exactly 1 backend-error event, got 0
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/admin-config
+    step29_test.go:207: E74: want exactly 1 decision record, got 0: []
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/admin-stats
+    step29_test.go:207: E74: want exactly 1 decision record, got 0: []
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/worker:_pass
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/worker:_block-403
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/worker:_block-400-body-parse
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/worker:_timeout
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/worker:_engine-failure
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/worker:_fail-open
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/worker:_backend-unreachable
+    step29_test.go:205: E74: body: want "502 kortex-decision=backend-error" in it, got "backend unreachable"
+    step29_test.go:207: E74: want exactly 1 backend-error event, got 0
+=== RUN   TestE74EveryAnswerHasOneDecisionRecord/admin-refused
+    step29_test.go:223: E74: config: want 403 with body "403 kortex-decision=admin", got 403 "forbidden"
+    step29_test.go:225: E74: want exactly 1 decision record, got 0: []
+--- FAIL: TestE74EveryAnswerHasOneDecisionRecord (1.54s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/pass (0.06s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/block-403 (0.02s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/block-400-body-parse (0.01s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/framing (0.01s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/limit (0.01s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/content-encoding (0.01s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/timeout (0.01s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/overload (0.01s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/engine-failure (0.02s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/fail-open (0.01s)
+    --- FAIL: TestE74EveryAnswerHasOneDecisionRecord/backend-unreachable (0.01s)
+    --- FAIL: TestE74EveryAnswerHasOneDecisionRecord/admin-config (0.01s)
+    --- FAIL: TestE74EveryAnswerHasOneDecisionRecord/admin-stats (0.01s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/worker:_pass (0.18s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/worker:_block-403 (0.18s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/worker:_block-400-body-parse (0.18s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/worker:_timeout (0.16s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/worker:_engine-failure (0.22s)
+    --- PASS: TestE74EveryAnswerHasOneDecisionRecord/worker:_fail-open (0.22s)
+    --- FAIL: TestE74EveryAnswerHasOneDecisionRecord/worker:_backend-unreachable (0.16s)
+    --- FAIL: TestE74EveryAnswerHasOneDecisionRecord/admin-refused (0.03s)
+=== RUN   TestE75RecordIdentifiesTheRequest
+=== RUN   TestE75RecordIdentifiesTheRequest/in-process/block
+    step29_test.go:302: E75: tx_id: want 24 hex digits, got <nil>
+    step29_test.go:302: E75: host: want "localhost", got <nil>
+    step29_test.go:302: E75: path: want "/shop/cart", got <nil>
+    step29_test.go:302: E75: client: want "127.0.0.1:52272", got <nil>
+    step29_test.go:302: E75: method: want "POST", got <nil>
+    step29_test.go:308: E75: the audit entry's transaction id duRyMrRsgPoMxZzIQGv is not the record's tx_id <nil>
+=== RUN   TestE75RecordIdentifiesTheRequest/in-process/pass
+    step29_test.go:321: E75: tx_id: want 24 hex digits, got <nil>
+    step29_test.go:321: E75: path: want "/api/v2/orders", got <nil>
+    step29_test.go:321: E75: client: want "127.0.0.1:52275", got <nil>
+    step29_test.go:321: E75: method: want "POST", got <nil>
+    step29_test.go:321: E75: host: want "shop.example", got <nil>
+=== RUN   TestE75RecordIdentifiesTheRequest/worker/block
+    step29_test.go:302: E75: tx_id: want 24 hex digits, got <nil>
+    step29_test.go:302: E75: client: want "127.0.0.1:52284", got <nil>
+    step29_test.go:302: E75: method: want "POST", got <nil>
+    step29_test.go:302: E75: host: want "localhost", got <nil>
+    step29_test.go:302: E75: path: want "/shop/cart", got <nil>
+    step29_test.go:308: E75: the audit entry's transaction id huBnErfnosKTxNcyvyd is not the record's tx_id <nil>
+    step29_test.go:311: E75: the audit entry's client: want 127.0.0.1:52284, got 127.0.0.1:0
+=== RUN   TestE75RecordIdentifiesTheRequest/worker/pass
+    step29_test.go:321: E75: tx_id: want 24 hex digits, got <nil>
+    step29_test.go:321: E75: method: want "POST", got <nil>
+    step29_test.go:321: E75: host: want "shop.example", got <nil>
+    step29_test.go:321: E75: path: want "/api/v2/orders", got <nil>
+    step29_test.go:321: E75: client: want "127.0.0.1:52287", got <nil>
+=== RUN   TestE75RecordIdentifiesTheRequest/gate/framing
+    step29_test.go:331: E75: tx_id: want 24 hex digits, got <nil>
+    step29_test.go:331: E75: client: want "127.0.0.1:52291", got <nil>
+    step29_test.go:331: E75: method: want "POST", got <nil>
+    step29_test.go:331: E75: host: want "localhost", got <nil>
+    step29_test.go:331: E75: path: want "/upload/file", got <nil>
+=== RUN   TestE75RecordIdentifiesTheRequest/gate/long-path-is-cut
+    step29_test.go:338: E75: tx_id: want 24 hex digits, got <nil>
+    step29_test.go:338: E75: method: want "POST", got <nil>
+    step29_test.go:338: E75: host: want "localhost", got <nil>
+    step29_test.go:338: E75: path: want "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", got <nil>
+    step29_test.go:338: E75: client: want "127.0.0.1:52294", got <nil>
+--- FAIL: TestE75RecordIdentifiesTheRequest (0.39s)
+    --- FAIL: TestE75RecordIdentifiesTheRequest/in-process/block (0.02s)
+    --- FAIL: TestE75RecordIdentifiesTheRequest/in-process/pass (0.02s)
+    --- FAIL: TestE75RecordIdentifiesTheRequest/worker/block (0.17s)
+    --- FAIL: TestE75RecordIdentifiesTheRequest/worker/pass (0.16s)
+    --- FAIL: TestE75RecordIdentifiesTheRequest/gate/framing (0.02s)
+    --- FAIL: TestE75RecordIdentifiesTheRequest/gate/long-path-is-cut (0.01s)
+=== RUN   TestE76EveryRecordIsValidJSON
+=== RUN   TestE76EveryRecordIsValidJSON/in-process/sample_id_with_bytes_above_0x7f,_forwarded
+    step29_test.go:378: E76: 1 line(s) of the events file are not valid JSON (status 200)
+=== RUN   TestE76EveryRecordIsValidJSON/in-process/sample_id_with_bytes_above_0x7f,_blocked
+    step29_test.go:378: E76: 1 line(s) of the events file are not valid JSON (status 403)
+=== RUN   TestE76EveryRecordIsValidJSON/in-process/sample_id_with_a_control_byte,_refused_by_the_gate
+    step29_test.go:378: E76: 1 line(s) of the events file are not valid JSON (status 400)
+=== RUN   TestE76EveryRecordIsValidJSON/in-process/path_with_bytes_above_0x7f_and_a_quote
+=== RUN   TestE76EveryRecordIsValidJSON/in-process/method_with_a_quote_and_a_backslash,_refused_by_the_gate
+=== RUN   TestE76EveryRecordIsValidJSON/worker/sample_id_with_bytes_above_0x7f,_forwarded
+    step29_test.go:378: E76: 1 line(s) of the events file are not valid JSON (status 200)
+=== RUN   TestE76EveryRecordIsValidJSON/worker/sample_id_with_bytes_above_0x7f,_blocked
+    step29_test.go:378: E76: 1 line(s) of the events file are not valid JSON (status 403)
+=== RUN   TestE76EveryRecordIsValidJSON/worker/sample_id_with_a_control_byte,_refused_by_the_gate
+    step29_test.go:378: E76: 1 line(s) of the events file are not valid JSON (status 400)
+=== RUN   TestE76EveryRecordIsValidJSON/worker/path_with_bytes_above_0x7f_and_a_quote
+=== RUN   TestE76EveryRecordIsValidJSON/worker/method_with_a_quote_and_a_backslash,_refused_by_the_gate
+--- FAIL: TestE76EveryRecordIsValidJSON (0.88s)
+    --- FAIL: TestE76EveryRecordIsValidJSON/in-process/sample_id_with_bytes_above_0x7f,_forwarded (0.01s)
+    --- FAIL: TestE76EveryRecordIsValidJSON/in-process/sample_id_with_bytes_above_0x7f,_blocked (0.01s)
+    --- FAIL: TestE76EveryRecordIsValidJSON/in-process/sample_id_with_a_control_byte,_refused_by_the_gate (0.01s)
+    --- PASS: TestE76EveryRecordIsValidJSON/in-process/path_with_bytes_above_0x7f_and_a_quote (0.02s)
+    --- PASS: TestE76EveryRecordIsValidJSON/in-process/method_with_a_quote_and_a_backslash,_refused_by_the_gate (0.01s)
+    --- FAIL: TestE76EveryRecordIsValidJSON/worker/sample_id_with_bytes_above_0x7f,_forwarded (0.16s)
+    --- FAIL: TestE76EveryRecordIsValidJSON/worker/sample_id_with_bytes_above_0x7f,_blocked (0.16s)
+    --- FAIL: TestE76EveryRecordIsValidJSON/worker/sample_id_with_a_control_byte,_refused_by_the_gate (0.16s)
+    --- PASS: TestE76EveryRecordIsValidJSON/worker/path_with_bytes_above_0x7f_and_a_quote (0.16s)
+    --- PASS: TestE76EveryRecordIsValidJSON/worker/method_with_a_quote_and_a_backslash,_refused_by_the_gate (0.17s)
+=== RUN   TestE77RecordsHoldNoQueryHeaderOrBodyData
+=== RUN   TestE77RecordsHoldNoQueryHeaderOrBodyData/in-process/forwarded
+=== RUN   TestE77RecordsHoldNoQueryHeaderOrBodyData/in-process/blocked
+=== RUN   TestE77RecordsHoldNoQueryHeaderOrBodyData/in-process/refused_by_the_gate
+=== RUN   TestE77RecordsHoldNoQueryHeaderOrBodyData/worker/forwarded
+=== RUN   TestE77RecordsHoldNoQueryHeaderOrBodyData/worker/blocked
+=== RUN   TestE77RecordsHoldNoQueryHeaderOrBodyData/worker/refused_by_the_gate
+--- PASS: TestE77RecordsHoldNoQueryHeaderOrBodyData (0.57s)
+    --- PASS: TestE77RecordsHoldNoQueryHeaderOrBodyData/in-process/forwarded (0.01s)
+    --- PASS: TestE77RecordsHoldNoQueryHeaderOrBodyData/in-process/blocked (0.02s)
+    --- PASS: TestE77RecordsHoldNoQueryHeaderOrBodyData/in-process/refused_by_the_gate (0.01s)
+    --- PASS: TestE77RecordsHoldNoQueryHeaderOrBodyData/worker/forwarded (0.17s)
+    --- PASS: TestE77RecordsHoldNoQueryHeaderOrBodyData/worker/blocked (0.17s)
+    --- PASS: TestE77RecordsHoldNoQueryHeaderOrBodyData/worker/refused_by_the_gate (0.18s)
+FAIL
+FAIL	kortexshield/engine	3.680s
+FAIL
+# exit status of go test: 1

@@ -1129,3 +1129,71 @@ phase 2 more. Decision: the shadow verdict is what blocking mode would
 have logged. The rule list of a `would_block` event ends at the rule that
 would have refused the request. The audit log of a `DetectionOnly` run
 still has every match.
+
+## Step-29 additions (2026-11-28)
+
+### An audit record for every decision (A4, documented BEFORE the code)
+
+Classification (rule 39): BUG, four of them, each PROVEN by a failing test
+committed before the change (E74 to E76, docs/logs/step29-e74-e76-failing.log).
+What a decision and a record are is fixed in docs/plan-step29-a3-a4.md.
+
+1. Two kinds of answer had no record of their own. The engine's own `502`
+   ("backend unreachable", "bad upstream request") carried no kortex marker
+   and no event beyond the `pass` written before forwarding, against
+   docs/block-discriminator.md ("every non-2xx answer carries a
+   kortex-decision marker"). The admin paths answered, with 200 or with 403
+   to a client that is not on loopback, without any event.
+2. A record could not be tied to a request. Its only name for the request
+   was `X-Kortex-Sample-Id`, a header of the test harness. Real traffic does
+   not carry it, so a record said "a request was passed at 09:12:44" and
+   nothing about which, from whom, or which Coraza audit entry belongs to it.
+3. In worker mode the worker was not told who the client is, so the Coraza
+   audit entry of a block named 127.0.0.1 port 0 as the client.
+4. A record was written with Go's `%q`, which is not JSON: a byte above
+   0x7f or a control byte in the harness header made the line unreadable
+   (`\x80`), for a forwarded, a blocked and a gate-refused request alike.
+
+The changes:
+
+- A record is one JSON object per line, written by a JSON encoder. Fields,
+  in this order: `ts`, `sample_id`, `decision`, `status`, `elapsed_ms`,
+  `reason` (as before), then `tx_id`, `client`, `method`, `host`, `path`.
+  Bytes that are not valid UTF-8 are written as U+FFFD.
+- `tx_id`: 24 hex digits from 12 random bytes, made by the gate for every
+  connection it accepts (one connection carries one request) and handed to
+  the handler; a handler called without the gate makes one itself. It is
+  given to Coraza as the transaction id, in-process and through the worker
+  job, so the record and the audit entry of one request share it.
+- `client`: the peer address and port of the connection. It is who
+  connected, not a forwarded-for header; `KORTEX_TRUSTED_PROXIES` is not
+  consulted for it.
+- `method` (at most 16 bytes), `host` (the first Host line, at most 255
+  bytes) and `path`: the request target up to the first `?`, at most 256
+  bytes. The gate reads them from the raw request line, so a refused
+  request has them as far as its first line gives them.
+- The query string, header values other than Host and the body are never
+  written to a record: that is where credentials and personal data travel.
+  Test E77 is the guard. The Coraza audit entry of a block does hold the
+  request line and headers, as before.
+- New answer `502 kortex-decision=backend-error` with a `backend-error`
+  event (status 502, reason `unreachable` or `bad-upstream-request`). The
+  decision of such a request stays `pass`: the rules judged it and it was
+  sent on; `backend-error` records what became of it.
+- New decision `admin` for the two `/__kortex/` paths: status 200, reason
+  `config` or `stats`; for a client that is not on loopback status 403,
+  reason `config refused: client not on loopback` (or `stats ...`), answer
+  `403 kortex-decision=admin`.
+- The worker job carries the client address and the id; the worker gives
+  both to Coraza.
+- The `mode` event and the gate's `pending-heads` overload have no request
+  and leave the new fields empty.
+
+kortex_eval is not changed (rule 5). A `502` or `403` with a marker it does
+not know is classified as before (`waf_pass`, as the same status without a
+marker was).
+
+What this does not do: it does not make the events file tamper-evident, it
+does not rotate or ship it, and it does not stop the engine when a record
+cannot be written (the write error goes to stderr and the request is
+answered; shown by a DIAGNOSTIC run in the step-29 report).
